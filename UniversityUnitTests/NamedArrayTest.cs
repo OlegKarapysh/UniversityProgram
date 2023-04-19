@@ -5,14 +5,9 @@ namespace University.Tests;
 
 public class NamedArrayTest
 {
-    private readonly NamedArray<int> _namedArray;
+    private readonly NamedArray<int> _namedArray = new();
 
-	public NamedArrayTest()
-	{
-		_namedArray = new NamedArray<int>();
-	}
-
-	[Fact]
+    [Fact]
 	public void CreatingNewNamedArrays_CreatesCorrectNamedArrays()
 	{
 		// Arrange.

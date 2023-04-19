@@ -4,20 +4,12 @@ namespace University.Tests;
 
 public class StudentTest
 {
-    private readonly Student _student;
-	private string _name;
-	private string _surname;
-	private string _patronymic;
+    private readonly Student _student = new();
+    private const string Name = "a";
+    private const string Surname = "b";
+    private const string Patronymic = "c";
 
-	public StudentTest()
-	{
-		_student = new Student();
-		_name = "a";
-		_surname = "b";
-		_patronymic = "c";
-	}
-
-	[Fact]
+    [Fact]
 	public void CreatingDefaultStudent_ReturnsCorrectStudent()
 	{
 		// Assert.
@@ -32,12 +24,12 @@ public class StudentTest
 	public void CreatingNewNamedStudent_ReturnsNamedStudent()
 	{
 		// Act.
-		var namedStudent = new Student(_name, _surname, _patronymic);
+		var namedStudent = new Student(Name, Surname, Patronymic);
 
 		// Assert.
-		namedStudent.Name.Should().Be(_name);
-		namedStudent.Surname.Should().Be(_surname);
-		namedStudent.Patronymic.Should().Be(_patronymic);
+		namedStudent.Name.Should().Be(Name);
+		namedStudent.Surname.Should().Be(Surname);
+		namedStudent.Patronymic.Should().Be(Patronymic);
 		namedStudent.BirthYear.Should().Be(default);
 		namedStudent.AverageMark.Should().Be(default);
 	}
@@ -50,17 +42,17 @@ public class StudentTest
 		var averageMark = 99;
         _student.AverageMark = averageMark;
 		_student.BirthYear = birthYear;
-		_student.Surname = _surname;
-		_student.Name = _name;
-		_student.Patronymic = _patronymic;
+		_student.Surname = Surname;
+		_student.Name = Name;
+		_student.Patronymic = Patronymic;
 
 		// Act.
 		var studentCopy = new Student(_student);
 
 		// Assert.
-		studentCopy.Name.Should().Be(_name);
-		studentCopy.Surname.Should().Be(_surname);
-		studentCopy.Patronymic.Should().Be(_patronymic);
+		studentCopy.Name.Should().Be(Name);
+		studentCopy.Surname.Should().Be(Surname);
+		studentCopy.Patronymic.Should().Be(Patronymic);
 		studentCopy.BirthYear.Should().Be(birthYear);
 		studentCopy.AverageMark.Should().Be(averageMark);
 	}
@@ -69,8 +61,8 @@ public class StudentTest
 	public void ComparingEqualStudents_ReturnsTrueOrZero()
 	{
         // Arrange.
-		var namedStudent = new Student(_name, _surname, _patronymic);
-        var namedStudentCopy = new Student(_name, _surname, _patronymic);
+		var namedStudent = new Student(Name, Surname, Patronymic);
+        var namedStudentCopy = new Student(Name, Surname, Patronymic);
 
 		// Act.
 		var resultCompareTo = namedStudent.CompareTo(namedStudentCopy);
@@ -93,7 +85,7 @@ public class StudentTest
 		string name, string surname, string? patronymic)
 	{
 		// Arrange.
-		var student = new Student(_name, _surname, _patronymic);
+		var student = new Student(Name, Surname, Patronymic);
 		var precedingStudent = new Student(name, surname, patronymic);
 		
 		// Act.

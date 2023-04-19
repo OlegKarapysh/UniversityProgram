@@ -5,14 +5,8 @@ namespace University.Tests;
 
 public class DynamicArrayTest
 {
-    private readonly DynamicArray<int> _dynamicArrayOfInts;
-    private int[] _testNumbers;
-
-    public DynamicArrayTest()
-    {
-        _dynamicArrayOfInts = new DynamicArray<int>();
-        _testNumbers = new[] { -1, 0, 1 };
-    }
+    private readonly DynamicArray<int> _dynamicArrayOfInts = new();
+    private readonly int[] _testNumbers = { -1, 0, 1 };
 
     [Fact]
     public void Ordering()
@@ -23,13 +17,10 @@ public class DynamicArrayTest
         da.Ordering(da.Count - 1);
         da.Add(new NamedArray<int>("b"));
         da.Ordering(da.Count - 1);
-        // da.Add(new NamedArray<int>("b"));
-        // da.Ordering(da.Count - 1);
         
         da[0].Name.Should().Be("a");
         da[1].Name.Should().Be("b");
         da[2].Name.Should().Be("fc");
-        // da[3].Name.Should().Be("z");
     }
     
     [Theory]
@@ -85,6 +76,7 @@ public class DynamicArrayTest
         int invalidCapacity)
     {
         // Arrange.
+        // ReSharper disable once ObjectCreationAsStatement
         Action act = () => { new DynamicArray<int>(invalidCapacity); };
 
         // Act, Assert.
