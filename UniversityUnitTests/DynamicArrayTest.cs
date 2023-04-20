@@ -396,6 +396,8 @@ public class DynamicArrayTest
     }
 
     [Theory]
+    [InlineData(new int[0], new int[0])]
+    [InlineData(new [] { 1 }, new [] { 1 })]
     [InlineData(new [] { -2, -1, 0, 1, 2 }, new [] { -2, -1, 0, 1, 2 })]
     [InlineData(new [] { 2, 1, 0, -1, -2 }, new [] { -2, -1, 0, 1, 2 })]
     [InlineData(new [] { -2, 0, -1, 2, 1 }, new [] { -2, -1, 0, 1, 2 })]
@@ -416,6 +418,8 @@ public class DynamicArrayTest
     }
 
     [Theory]
+    [InlineData(new int[0], new int[0])]
+    [InlineData(new [] { 1 }, new [] { 1 })]
     [InlineData(new [] { -2, -1, 0, 1, 2 }, new [] { -2, -1, 0, 1, 2 })]
     [InlineData(new [] { 2, 1, 0, -1, -2 }, new [] { -2, -1, 0, 1, 2 })]
     [InlineData(new [] { -2, 0, -1, 2, 1 }, new [] { -2, -1, 0, 1, 2 })]
@@ -434,6 +438,192 @@ public class DynamicArrayTest
 
         // Assert.
         result.Should().Equal(sortedArray);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void CheckingIfArrayContainsExistingItem_ReturnsTrue(int item)
+    {
+        // Arrange.
+        FillDynamicArrayWithTestNumbers(_dynamicArrayOfInts);
+
+        // Act.
+        var result = _dynamicArrayOfInts.Contains(item);
+
+        // Assert.
+        result.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(-2)]
+    [InlineData(int.MaxValue)]
+    public void CheckingIfArrayContainsMissingItem_ReturnsFalse(int item)
+    {
+        // Arrange.
+        FillDynamicArrayWithTestNumbers(_dynamicArrayOfInts);
+
+        // Act.
+        var result = _dynamicArrayOfInts.Contains(item);
+
+        // Assert.
+        result.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData(0, 10, new [] { 10, -1, 0, 1 })]
+    [InlineData(1, 10, new [] { -1, 10, 0, 1 })]
+    [InlineData(3, 10, new [] { -1, 0, 1, 10 })]
+    public void InsertingItemAtValidIndex_InsertsItemAtCorrectPosition(
+        int index, int item, int[] expected)
+    {
+        // Arrange.
+        FillDynamicArrayWithTestNumbers(_dynamicArrayOfInts);
+
+        // Act.
+        _dynamicArrayOfInts.Insert(index, item);
+        var result = _dynamicArrayOfInts.ToArray();
+
+        // Assert.
+        result.Should().Equal(expected);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(4)]
+    public void InsertingItemAtInvalidIndex_ThrowsIndexOutOfRangeExceptionWithoutChangingCount(
+        int invalidIndex)
+    {
+        // Arrange.
+        FillDynamicArrayWithTestNumbers(_dynamicArrayOfInts);
+        var initialCount = _dynamicArrayOfInts.Count;
+        Action act = () => _dynamicArrayOfInts.Insert(invalidIndex, 10);
+
+        // Act, Assert.
+        act.Should().Throw<IndexOutOfRangeException>();
+        _dynamicArrayOfInts.Count.Should().Be(initialCount);
+    }
+
+    [Theory]
+    [InlineData(new [] { 2, 1, 0, -1, -2 }, new [] { -2, -1, 0, 1, 2 })]
+    [InlineData(new [] { -2, 0, -1, 2, 1 }, new [] { -2, -1, 0, 1, 2 })]
+    [InlineData(new [] { 1, -1, 1, -1, 0 }, new [] { -1, -1, 0, 1, 1 })]
+    public void AddingItemsSorted_KeepsDynamicArraySorted(int[] values, int[] expected)
+    {
+        // Arrange, Act.
+        for (int i = 0; i < values.Length; i++)
+        {
+            _dynamicArrayOfInts.AddSorted(values[i]);
+        }
+        var result = _dynamicArrayOfInts.ToArray();
+
+        // Assert.
+        result.Should().Equal(expected);
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(3, -1)]
+    [InlineData(3, 3)]
+    public void RemovingItemByInvalidIndex_ThrowsIndexOutOfRangeException(
+        int count, int invalidIndex)
+    {
+        // Arrange.
+        FillDynamicArray(_dynamicArrayOfInts, count);
+        Action act = () => _dynamicArrayOfInts.RemoveAt(invalidIndex);
+
+        // Act, Assert.
+        act.Should().Throw<IndexOutOfRangeException>();
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(int.MinValue)]
+    public void ResizingDynamicArrayToNegativeSize_ThrowsArgumentOutOfRangeException(
+        int invalidSize)
+    {
+        // Arrange.
+        Action act = () => _dynamicArrayOfInts.Resize(invalidSize);
+
+        // Act, Assert.
+        act.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(int.MinValue)]
+    public void SettingInvalidReserveStep_ThrowsArgumentOutOfRangeException(int invalidStep)
+    {
+        // Arrange.
+        Action act = () => { _dynamicArrayOfInts.ReserveStep = invalidStep; };
+
+        // Act, Assert.
+        act.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [Fact]
+    public void SettingCustomReserveStep_AllocatesCapacityByNewStep()
+    {
+        // Arrange.
+        _dynamicArrayOfInts.ReserveStep = 10;
+
+        // Act.
+        FillDynamicArray(_dynamicArrayOfInts, 11);
+
+        // Assert.
+        _dynamicArrayOfInts.Count.Should().Be(11);
+        _dynamicArrayOfInts.Capacity.Should().Be(20);
+    }
+
+    [Theory]
+    [InlineData(0, new [] { -1, 0, 1, 0, 0 })]
+    [InlineData(2, new [] { 0, 0, -1, 0, 1 })]
+    public void CopyingDynamicArrayToTargetArray_CopiesAllItemsStartingAtGivenIndex(
+        int arrayIndex, int[] expected)
+    {
+        // Arrange.
+        FillDynamicArrayWithTestNumbers(_dynamicArrayOfInts);
+        var target = new int[5];
+
+        // Act.
+        _dynamicArrayOfInts.CopyTo(target, arrayIndex);
+
+        // Assert.
+        target.Should().Equal(expected);
+    }
+
+    [Fact]
+    public void CopyingEmptyDynamicArrayToTargetArray_LeavesTargetArrayUnchanged()
+    {
+        // Arrange.
+        var target = new[] { 1, 2, 3 };
+
+        // Act.
+        _dynamicArrayOfInts.CopyTo(target, 0);
+
+        // Assert.
+        target.Should().Equal(1, 2, 3);
+    }
+
+    [Fact]
+    public void CloningDynamicArrayOfReferenceTypes_CreatesDeepCopy()
+    {
+        // Arrange.
+        var original = new DynamicArray<NamedArray<int>>();
+        var item = new NamedArray<int>("initial");
+        item.Add(1);
+        original.Add(item);
+
+        // Act.
+        var clone = (DynamicArray<NamedArray<int>>)original.Clone();
+        clone[0].Name = "changed";
+        clone[0].Add(2);
+
+        // Assert.
+        original[0].Name.Should().Be("initial");
+        original[0].Count.Should().Be(1);
     }
 
     

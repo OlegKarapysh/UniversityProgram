@@ -72,4 +72,58 @@ public class NamedArrayTest
         resultEquals.Should().BeFalse();
         resultOperator.Should().BeFalse();
     }
+
+    [Fact]
+    public void SettingNullName_SetsEmptyString()
+    {
+        // Act.
+        _namedArray.Name = null!;
+
+        // Assert.
+        _namedArray.Name.Should().Be(string.Empty);
+    }
+
+    [Fact]
+    public void ComparingNamedArrayToNull_ReturnsOne()
+    {
+        // Arrange, Act.
+        var result = _namedArray.CompareTo(null);
+
+        // Assert.
+        result.Should().Be(1);
+    }
+
+    [Fact]
+    public void GettingHashCodesOfTwoEqualNamedArrays_ReturnsEqualHashCodes()
+    {
+        // Arrange.
+        var first = new NamedArray<int>("group");
+        var second = new NamedArray<int>("group");
+
+        // Act.
+        var firstHashCode = first.GetHashCode();
+        var secondHashCode = second.GetHashCode();
+
+        // Assert.
+        firstHashCode.Should().Be(secondHashCode);
+    }
+
+    [Fact]
+    public void CloningNamedArray_CreatesIndependentCopy()
+    {
+        // Arrange.
+        var original = new NamedArray<int>("original");
+        original.Add(1);
+
+        // Act.
+        var clone = (NamedArray<int>)original.Clone();
+        clone.Name = "changed";
+        clone.Add(2);
+
+        // Assert.
+        original.Name.Should().Be("original");
+        original.Count.Should().Be(1);
+        clone.Name.Should().Be("changed");
+        clone.Count.Should().Be(2);
+    }
 }

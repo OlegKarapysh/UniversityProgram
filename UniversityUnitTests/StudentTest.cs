@@ -100,4 +100,94 @@ public class StudentTest
 		resultEquals.Should().BeFalse();
 		resultOperator.Should().BeFalse();
 	}
+
+    [Fact]
+    public void SettingInvalidBirthYear_ThrowsArgumentOutOfRangeException()
+    {
+        // Arrange.
+        var futureYear = (ushort)(DateTime.Now.Year + 1);
+        Action act = () => { _student.BirthYear = futureYear; };
+
+        // Act, Assert.
+        act.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [Theory]
+    [InlineData(-10f, 0f)]
+    [InlineData(0f, 0f)]
+    [InlineData(75.5f, 75.5f)]
+    [InlineData(100f, 100f)]
+    [InlineData(150f, 100f)]
+    public void SettingAverageMark_TrimsMarkToValidBounds(float mark, float expected)
+    {
+        // Act.
+        _student.AverageMark = mark;
+
+        // Assert.
+        _student.AverageMark.Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData(Patronymic, "b a c")]
+    [InlineData(null, "b a")]
+    [InlineData("", "b a")]
+    public void ConvertingStudentToString_ReturnsFormattedFullName(
+        string? patronymic, string expected)
+    {
+        // Arrange.
+        var student = new Student(Name, Surname, patronymic);
+
+        // Act.
+        var result = student.ToString();
+
+        // Assert.
+        result.Should().Be(expected);
+    }
+
+    [Fact]
+    public void GettingHashCodesOfTwoEqualStudents_ReturnsEqualHashCodes()
+    {
+        // Arrange.
+        var first = new Student(Name, Surname, Patronymic);
+        var second = new Student(Name, Surname, Patronymic);
+
+        // Act.
+        var firstHashCode = first.GetHashCode();
+        var secondHashCode = second.GetHashCode();
+
+        // Assert.
+        firstHashCode.Should().Be(secondHashCode);
+    }
+
+    [Fact]
+    public void ComparingStudentToNull_ReturnsOne()
+    {
+        // Arrange, Act.
+        var result = _student.CompareTo(null);
+
+        // Assert.
+        result.Should().Be(1);
+    }
+
+    [Fact]
+    public void CloningStudent_ReturnsEqualIndependentCopy()
+    {
+        // Arrange.
+        var original = new Student(Name, Surname, Patronymic)
+        {
+            BirthYear = 2000,
+            AverageMark = 88.5f
+        };
+
+        // Act.
+        var clone = (Student)original.Clone();
+        clone.Name = "other";
+        clone.AverageMark = 50f;
+
+        // Assert.
+        original.Name.Should().Be(Name);
+        original.AverageMark.Should().Be(88.5f);
+        clone.Name.Should().Be("other");
+        clone.AverageMark.Should().Be(50f);
+    }
 }
