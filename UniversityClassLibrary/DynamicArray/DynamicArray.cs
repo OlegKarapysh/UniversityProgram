@@ -136,9 +136,12 @@ public class DynamicArray<T> : IDynamicArray<T>, IComparable<DynamicArray<T>>
 
     public void Insert(int index, T item)
     {
-        Resize(Count + 1);
+        if (index < 0 || index > Count)
+        {
+            throw new IndexOutOfRangeException();
+        }
 
-        ThrowIfIndexOutOfRange(index);
+        Resize(Count + 1);
 
         for (int i = Count - 1; i > index; i--)
         {
@@ -190,11 +193,19 @@ public class DynamicArray<T> : IDynamicArray<T>, IComparable<DynamicArray<T>>
 
     public void CopyTo(T[] array, int arrayIndex)
     {
-        ThrowIfIndexOutOfRange(arrayIndex);
-
-        for (int i = arrayIndex; i < Count; i++)
+        if (array is null)
         {
-            array[i] = CopyItem(_array[i]);
+            throw new ArgumentNullException(nameof(array));
+        }
+        ThrowIfArgumentNegative(arrayIndex, nameof(arrayIndex));
+        if (array.Length - arrayIndex < Count)
+        {
+            throw new ArgumentException("Destination array is not long enough.");
+        }
+
+        for (int i = 0; i < Count; i++)
+        {
+            array[arrayIndex + i] = CopyItem(_array[i]);
         }
     }
 
@@ -258,6 +269,11 @@ public class DynamicArray<T> : IDynamicArray<T>, IComparable<DynamicArray<T>>
 
     public void Sort()
     {
+        if (Count <= 1)
+        {
+            return;
+        }
+
         QuickSort(_array, 0, Count - 1);
     }
 
