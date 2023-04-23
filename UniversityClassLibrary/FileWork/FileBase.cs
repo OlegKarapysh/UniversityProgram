@@ -1,5 +1,4 @@
 ﻿using System.Runtime.InteropServices;
-using System.Security.AccessControl;
 
 namespace UniversityClassLibrary.FileWork;
 
@@ -20,13 +19,15 @@ class FileBase
     // метод, вычисляющий размер кластера
     public static bool GetClusterSize(string path, ref int BufSize)
     {
-        int sectorsPerCluster;
-        int bytesPerSector;
-        int freeClusters;
-        int totalClusters;
-        BufSize = FileBase.DefBufSize;
-        if (GetDiskFreeSpace(Path.GetPathRoot(path), 
-                out sectorsPerCluster, out bytesPerSector, out freeClusters, out totalClusters))
+        BufSize = DefBufSize;
+        var rootPath = Path.GetPathRoot(path);
+        if (string.IsNullOrEmpty(rootPath))
+        {
+            return false;
+        }
+
+        if (GetDiskFreeSpace(rootPath,
+                out var sectorsPerCluster, out var bytesPerSector, out _, out _))
         {
             BufSize = bytesPerSector * sectorsPerCluster;
             return true;
@@ -35,7 +36,7 @@ class FileBase
     }
 
     // Статический метод, который открывает файл в синхронном или асинхронном режимах
-    public static bool OpenFile(ref FileStream fs, 
+    public static bool OpenFile(ref FileStream? fs,
         string fileName, int buffLen, bool isRead = true, bool isOverlapped = false)
     {
         try
@@ -51,8 +52,7 @@ class FileBase
             //fs = new FileStream(FN, Mode, FileAccess.Read, FileShare.None, BufLen, FileOptions.SequentialScan);
             var fileMode = isRead ? FileMode.Open : FileMode.Create;
             var fileOptions = FileOptions.SequentialScan | (isOverlapped ? FileOptions.Asynchronous : FileOptions.None);
-            var fileSystemRights = (isRead ? FileSystemRights.ReadData : FileSystemRights.WriteData);
-            var fileAccess = (isRead ? FileAccess.Read : FileAccess.Write);
+            var fileAccess = isRead ? FileAccess.Read : FileAccess.Write;
             fs = new FileStream(fileName, fileMode, fileAccess, FileShare.None, buffLen, fileOptions);
         }
         
@@ -64,7 +64,7 @@ class FileBase
     }
 
     // Метод закрытия файла
-    public static void CloseFile(ref FileStream fs)
+    public static void CloseFile(ref FileStream? fs)
     {
         if (fs != null)
         {

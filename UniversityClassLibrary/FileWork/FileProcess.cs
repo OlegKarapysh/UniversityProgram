@@ -5,9 +5,9 @@ namespace UniversityClassLibrary.FileWork;
 class FileProcess<T> : FileSimple
 {
     // Описание делегатов, используемых для выполнения обработки прочитанных данных
-    public delegate void ProcessBuf<Type>(byte[] Buf, int BufLen, ref Type CurVal);
+    public delegate void ProcessBuf<Type>(byte[] Buf, int BufLen, ref Type? CurVal);
 
-    public delegate void ProcessVal<Type>(Type CurVal, ref Type Val);
+    public delegate void ProcessVal<Type>(Type? CurVal, ref Type? Val);
 
     public bool IsOverl { get; private set; }
 
@@ -17,9 +17,9 @@ class FileProcess<T> : FileSimple
     public class StateObject
     {
         // буфер для чтения данных
-        public byte[] Buf; 
-         // экземпляр класса FileStream, используется только для асинхронного режима
-        public FileStream fs;
+        public readonly byte[] Buf;
+        // экземпляр класса FileStream, используется только для асинхронного режима
+        public readonly FileStream fs;
         // Логическое значение, показывающее завершение отложенной операции ввода-вывода.
         // Используется только для асинхронного режима.
         // Ключевое слово volatile используется для отключения попыток компилятора
@@ -38,11 +38,16 @@ class FileProcess<T> : FileSimple
     }
 
     // Массив объектов состояния
-    private StateObject[] States;
+    private StateObject[] States = Array.Empty<StateObject>();
 
     // Метод инициализации массива объектов состояния
     private void InitBufs(bool IsOverl = false)
     {
+        if (fIn is null)
+        {
+            return;
+        }
+
         // Количество объектов состояния массива зависит от режима работы.
         int NStates = IsOverl ? 2 : 1;
         States = new StateObject[NStates];
@@ -70,17 +75,16 @@ class FileProcess<T> : FileSimple
     // получение в результате одного значения, ProcVal  обработка полученного
     // для каждого блока значения с целью формирования единого значения для всего файла.
     // 3-ий аргумент представляет собой значение, которое будет сформировано в результате обработки файла.
-    public bool ProcessFilesSync(ProcessBuf<T> ProcBuf, ProcessVal<T> ProcVal, ref T CalcVal)
+    public bool ProcessFilesSync(ProcessBuf<T> ProcBuf, ProcessVal<T> ProcVal, ref T? CalcVal)
     {
         long FileLen;
-        int NProcess;
         //Присваивание значения по умолчанию для переменной,
         //получающей результат обработки каждого блока файла
-        T CurCalcVal = default(T);
+        T? CurCalcVal = default;
         bool Res = false;
 
         // Проверка возможности обработки файла
-        if (CanWork() && (FileLen = GetInputFileSize()) != 0 && IsOverl == false)
+        if (fIn is not null && (FileLen = GetInputFileSize()) != 0 && !IsOverl)
         {
 
             // Считывание и обработка первого блока.
@@ -89,7 +93,7 @@ class FileProcess<T> : FileSimple
             // 3-ий  количество элементов, количество байт, которое планируется считать.
             // Метод возвращает количество прочитанных байт.
             // Для записи используется аналогичный метод Write, который не возвращает никаких значений.
-            NProcess = fIn.Read(States[0].Buf, 0, BufLen);
+            int NProcess = fIn.Read(States[0].Buf, 0, BufLen);
             ProcBuf(States[0].Buf, NProcess, ref CalcVal);
             Res = true;
 
@@ -111,7 +115,10 @@ class FileProcess<T> : FileSimple
     // и вызывающийся при окончании каждой операции ввода в асинхронном режиме
     static void EndOfRead(IAsyncResult Result)
     {
-        StateObject Obj = (StateObject)Result.AsyncState;
+        if (Result.AsyncState is not StateObject Obj)
+        {
+            return;
+        }
 
         // В конце каждой асинхронной операции ввода-вывода должен быть обязательно
         // вызван метод EndRead (при чтении) или EndWrite (при записи)
@@ -126,16 +133,16 @@ class FileProcess<T> : FileSimple
     // получение в результате одного значения, ProcVal  обработка полученного
     // для каждого блока значения с целью формирования единого значения для всего файла.
     // 3-ий аргумент представляет собой значение, которое будет сформировано в результате обработки файла.
-    public bool ProcessFilesAsync(ProcessBuf<T> ProcBuf, ProcessVal<T> ProcVal, ref T CalcVal)
+    public bool ProcessFilesAsync(ProcessBuf<T> ProcBuf, ProcessVal<T> ProcVal, ref T? CalcVal)
     {
         long FileLen;
-        int NProcess;
 
         // Присваивание значения по умолчанию для переменной,
         // получающей результат обработки каждого блока файла
-        T CurCalcVal = default(T);
+        T? CurCalcVal = default;
         bool Res = false;
-        byte nBuf = 0, nBufNew = 0, nLastBuf = 1;
+        byte nBuf = 0;
+        const byte nLastBuf = 1;
 
         // Microsoft рекомендует описывать переменную типа AsyncCallback
         // и инициализировать ее при помощи имени определенного метода,
@@ -143,7 +150,7 @@ class FileProcess<T> : FileSimple
         // AsyncCallback ReadAsyncCB = new AsyncCallback(EndOfRead);
 
         // Проверка возможности обработки файла
-        if (CanWork() && (FileLen = GetInputFileSize()) != 0 && IsOverl)
+        if (fIn is not null && (FileLen = GetInputFileSize()) != 0 && IsOverl)
         {
             // Начальная инициализация флагов массива состояний
             for (byte i = 0; i <= nLastBuf; i++)
@@ -164,7 +171,7 @@ class FileProcess<T> : FileSimple
             // Запускается цикл ожидания завершения отложенной операции ввода.
             // Пока не будет вызван делегат, в котором значение флажка EndInOut
             // изменится на противоположное, то цикл будет продолжать работать.
-            while (States[nBuf].EndInOut == false) ;
+            while (!States[nBuf].EndInOut) ;
             ProcBuf(States[nBuf].Buf, States[nBuf].ReadBytes, ref CalcVal);
 
             // Если не конец файла
@@ -175,15 +182,15 @@ class FileProcess<T> : FileSimple
                 States[nBuf].EndInOut = false;
                 fIn.BeginRead(States[nBuf].Buf, 0, BufLen, EndOfRead, States[nBuf]);
                 FileLen -= BufLen;
-                while (States[nBuf].EndInOut == false) ;
+                while (!States[nBuf].EndInOut) ;
 
                 do
                 {
                     // Переключение на использование другого элемента состояний массива
-                    nBufNew = (byte)(nBuf ^ 1);
+                    var nBufNew = (byte)(nBuf ^ 1);
                     States[nBufNew].EndInOut = false;
                     // Получение количества прочитанных байт предыдущей операции чтения
-                    NProcess = States[nBuf].ReadBytes;
+                    int NProcess = States[nBuf].ReadBytes;
                     // Если не конец файла
                     if (FileLen <= 0)
                     {
@@ -203,7 +210,7 @@ class FileProcess<T> : FileSimple
                     nBuf = nBufNew;
 
                     // Ожидание завершения последней отложенной операции
-                    while (States[nBufNew].EndInOut == false) ;
+                    while (!States[nBufNew].EndInOut) ;
                 } while (true);
             }
         }
@@ -216,7 +223,7 @@ class FileProcess<T> : FileSimple
     // ключевым словом async, а такой метод не может иметь ref/out аргументов, которые есть в
     // ProcessFilesAsyncNet45
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private async Task<int> WaitForReadEnd(Task<int> GetDataPart)
+    private static async Task<int> WaitForReadEnd(Task<int> GetDataPart)
     {
         return await GetDataPart;
     }
@@ -224,22 +231,20 @@ class FileProcess<T> : FileSimple
     // Структура метод похожа на структуру ProcessFilesAsync. Однако используется ReadAsync
     // для чтения данных из файла и WaitForReadEnd совместно с GetDataPart − для ожидания 
     // завершения отложенной операции чтения.
-    public bool ProcessFilesAsyncNet45(ProcessBuf<T> ProcBuf, ProcessVal<T> ProcVal, ref T CalcVal)
+    public bool ProcessFilesAsyncNet45(ProcessBuf<T> ProcBuf, ProcessVal<T> ProcVal, ref T? CalcVal)
     {
         long FileLen;
-        int NProcess;
-        T CurCalcVal = default(T);
-        byte nBuf = 0, nBufNew = 0;
+        T? CurCalcVal = default;
+        byte nBuf = 0;
         bool Res = false;
-        Task<int> GetDataPart;
 
-        if (CanWork() && (FileLen = GetInputFileSize()) != 0 && IsOverl)
+        if (fIn is not null && (FileLen = GetInputFileSize()) != 0 && IsOverl)
         {
             Res = true;
 
-            GetDataPart = fIn.ReadAsync(States[nBuf].Buf, 0, BufLen);
+            var GetDataPart = fIn.ReadAsync(States[nBuf].Buf, 0, BufLen);
             FileLen -= BufLen;
-            NProcess = WaitForReadEnd(GetDataPart).Result;
+            int NProcess = WaitForReadEnd(GetDataPart).Result;
             ProcBuf(States[nBuf].Buf, NProcess, ref CalcVal);
 
             if (FileLen > 0)
@@ -249,7 +254,7 @@ class FileProcess<T> : FileSimple
                 NProcess = WaitForReadEnd(GetDataPart).Result;
                 do
                 {
-                    nBufNew = (byte)(nBuf ^ 1);
+                    var nBufNew = (byte)(nBuf ^ 1);
                     if (FileLen <= 0)
                     {
                         ProcBuf(States[nBuf].Buf, NProcess, ref CurCalcVal);

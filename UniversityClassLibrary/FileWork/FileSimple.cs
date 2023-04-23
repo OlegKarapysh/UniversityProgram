@@ -3,7 +3,7 @@
 // Базовый класс для работы с файлом
 class FileSimple
 {
-    protected FileStream fIn;
+    protected FileStream? fIn;
     protected long FLen;
     protected int BufLen;
 
@@ -35,6 +35,6 @@ class FileSimple
 
     public long GetInputFileSize()
     {
-        return FLen != 0 ? FLen : CanWork() ? (FLen = fIn.Length) : 0;
+        return FLen != 0 ? FLen : fIn != null ? (FLen = fIn.Length) : 0;
     }
 }
