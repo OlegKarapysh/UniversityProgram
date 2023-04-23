@@ -19,11 +19,11 @@ public class NamedArray<T> : DynamicArray<T>, IComparable<NamedArray<T>>
     {
         Name = name;
     }
-    public NamedArray(NamedArray<T> namedArray) : base(namedArray)
+    public NamedArray(NamedArray<T>? namedArray) : base(namedArray)
     {
         if (namedArray is not null)
         {
-            _name = namedArray.Name.Substring(0);
+            _name = namedArray.Name;
         }
     }
     #endregion
@@ -51,12 +51,13 @@ public class NamedArray<T> : DynamicArray<T>, IComparable<NamedArray<T>>
     public override bool Equals(object? obj) =>
         obj is NamedArray<T> other && CompareTo(other) == 0;
     
-    public bool Equals(NamedArray<T> other) => CompareTo(other) == 0;
+    public bool Equals(NamedArray<T>? other) => CompareTo(other) == 0;
 
     public int CompareTo(NamedArray<T>? other) =>
         other is null ? 1 : string.Compare(Name, other.Name, StringComparison.Ordinal);
         
 
+    // ReSharper disable once NonReadonlyMemberInGetHashCode
     public override int GetHashCode() => HashFNV.GetHashForString(Name);
 
     public override string ToString() =>

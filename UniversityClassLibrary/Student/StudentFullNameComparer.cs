@@ -25,5 +25,5 @@ public class StudentFullNameComparer : IComparer<IStudent>, ICloneable
 
     public override bool Equals(object? obj) => obj is StudentFullNameComparer;
 
-    public override int GetHashCode() => HashCode.Combine(this);
+    public override int GetHashCode() => GetType().GetHashCode();
 }

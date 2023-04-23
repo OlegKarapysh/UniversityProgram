@@ -26,5 +26,5 @@ public class DynamicArraySizeComparer<T> : IComparer<IDynamicArray<T>>, ICloneab
     public override bool Equals(object? obj)
         => obj is DynamicArraySizeComparer<T>;
 
-    public override int GetHashCode() => HashCode.Combine(this);
+    public override int GetHashCode() => GetType().GetHashCode();
 }

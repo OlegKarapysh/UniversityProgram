@@ -1,6 +1,5 @@
 ﻿using System.Collections;
 using System.Runtime.CompilerServices;
-#pragma warning disable CS8601
 
 namespace UniversityClassLibrary.DynamicArray;
 
@@ -226,8 +225,9 @@ public class DynamicArray<T> : IDynamicArray<T>, IComparable<DynamicArray<T>>
     public override bool Equals(object? obj) =>
         obj is DynamicArray<T> other && CompareTo(other) == 0;
 
-    public bool Equals(DynamicArray<T> other) => CompareTo(other) == 0;
+    public bool Equals(DynamicArray<T>? other) => CompareTo(other) == 0;
 
+    // ReSharper disable once NonReadonlyMemberInGetHashCode
     public override int GetHashCode() => Count;
 
     public override string ToString() =>
@@ -343,7 +343,7 @@ public class DynamicArray<T> : IDynamicArray<T>, IComparable<DynamicArray<T>>
         return ReserveResult.ArrayNotReallocated;
     }
 
-    private void QuickSort(T[] array, int left, int right)
+    private static void QuickSort(T[] array, int left, int right)
     {
         var l = left;
         var r = right;
@@ -411,17 +411,17 @@ public class DynamicArray<T> : IDynamicArray<T>, IComparable<DynamicArray<T>>
 
     private bool IsIndexValid(int index) => index >= 0 && index < Count;
 
-    private T CopyItem(T item) => item is ValueType ? item : (T)((ICloneable)item).Clone();
+    private static T CopyItem(T item) => item is ValueType ? item : (T)((ICloneable)item).Clone();
 
     private void DecreaseSize(int newSize)
     {
         var oldSize = Count;
         Count = newSize;
-        if ((Reserve(newSize) == ReserveResult.ArrayNotReallocated) && newSize < oldSize)
+        if (Reserve(newSize) == ReserveResult.ArrayNotReallocated)
         {
             for (int i = newSize; i < oldSize; i++)
             {
-                _array[i] = default;
+                _array[i] = default!;
             }
         }
     }
@@ -444,7 +444,7 @@ public class DynamicArray<T> : IDynamicArray<T>, IComparable<DynamicArray<T>>
         }
     }
 
-    private void ThrowIfArgumentNegative(int argument, string argName)
+    private static void ThrowIfArgumentNegative(int argument, string argName)
     {
         if (argument < 0)
         {

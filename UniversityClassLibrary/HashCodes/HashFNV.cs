@@ -1,6 +1,6 @@
 ﻿namespace UniversityClassLibrary.HashCodes;
 
-public class HashFNV
+public static class HashFNV
 {
     public const int FnvOffsetBasis = unchecked((int)2166136261);
     public const int FnvPrime = 16777619;

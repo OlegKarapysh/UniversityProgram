@@ -27,7 +27,7 @@ public class NamedArrayComparer<T> : IComparer<IDynamicArray<T>>, ICloneable
             throw new InvalidOperationException("Comparing inappropriate types!");
         }
 
-        return String.Compare(l.Name, r.Name, StringComparison.Ordinal);
+        return string.Compare(l.Name, r.Name, StringComparison.Ordinal);
     }
 
     public object Clone()
@@ -37,5 +37,5 @@ public class NamedArrayComparer<T> : IComparer<IDynamicArray<T>>, ICloneable
 
     public override bool Equals(object? obj) => obj is NamedArrayComparer<T>;
 
-    public override int GetHashCode() => HashCode.Combine(this);
+    public override int GetHashCode() => GetType().GetHashCode();
 }

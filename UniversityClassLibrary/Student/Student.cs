@@ -52,9 +52,9 @@ public class Student : IStudent
 
     public Student(Student other)
     {
-        Name = other.Name.Substring(0);
-        Surname = other.Surname.Substring(0);
-        Patronymic = other.Patronymic?.Substring(0);
+        Name = other.Name;
+        Surname = other.Surname;
+        Patronymic = other.Patronymic;
         BirthYear = other.BirthYear;
         AverageMark = other.AverageMark;
     }
@@ -75,7 +75,7 @@ public class Student : IStudent
     public override bool Equals(object? obj) => obj is Student other &&
         CompareTo(other) == 0;
 
-    public bool Equals(Student other) => CompareTo(other) == 0;
+    public bool Equals(Student? other) => CompareTo(other) == 0;
 
     // ReSharper disable once NonReadonlyMemberInGetHashCode
     public override int GetHashCode() => HashFNV.GetHashForStrings(Surname, Name, Patronymic);
@@ -84,5 +84,5 @@ public class Student : IStudent
         $"{Surname} {Name}" + (string.IsNullOrEmpty(Patronymic) ? "" : $" {Patronymic}");
 
     
-    private float TrimMark(float mark) => mark > 100 ? 100 : mark < 0 ? 0 : mark;
+    private static float TrimMark(float mark) => mark > 100 ? 100 : mark < 0 ? 0 : mark;
 }
