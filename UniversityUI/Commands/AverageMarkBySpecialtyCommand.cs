@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Windows;
 using System.Windows.Input;
 using UniversityUI.Components;
 using UniversityUI.ViewModels;
@@ -8,7 +7,11 @@ namespace UniversityUI.Commands;
 
 public class AverageMarkBySpecialtyCommand : ICommand
 {
-    public event EventHandler? CanExecuteChanged;
+    public event EventHandler? CanExecuteChanged
+    {
+        add => CommandManager.RequerySuggested += value;
+        remove => CommandManager.RequerySuggested -= value;
+    }
 
     private readonly MainWindowViewModel _mainWindowViewModel;
 

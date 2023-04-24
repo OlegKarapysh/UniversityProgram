@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Windows;
 using System.Windows.Input;
-using UniversityClassLibrary.NamedArray;
-using UniversityClassLibrary.Student;
 using UniversityUI.Components;
 using UniversityUI.ViewModels;
 
@@ -25,7 +23,7 @@ public class ChangeFacultyCommand : ICommand
 
     public void Execute(object? parameter)
     {
-        var oldName = _mainWindow.SelectedFaculty;
+        var oldName = _mainWindow.SelectedFaculty ?? string.Empty;
         var changeFacultyWindow = new AddFacultyGroupWindow(
             "Change faculty", oldName);
         changeFacultyWindow.NewNameSet += (_, newName) =>
@@ -34,7 +32,8 @@ public class ChangeFacultyCommand : ICommand
             var studentFilter = _mainWindow.StudentFilter;
             var selectedGroup = _mainWindow.SelectedGroup;
             var filter = _mainWindow.Filter;
-            if (changeFacultyWindow.IsNameWrong = !_mainWindow.RenameCurrentFaculty(newName))
+            changeFacultyWindow.IsNameWrong = !_mainWindow.RenameCurrentFaculty(newName);
+            if (changeFacultyWindow.IsNameWrong)
             {
                 MessageBox.Show(
                     "Faculty with such name already exists!",
@@ -50,6 +49,4 @@ public class ChangeFacultyCommand : ICommand
         };
         changeFacultyWindow.ShowDialog();
     }
-    
-    //private void OnCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 }

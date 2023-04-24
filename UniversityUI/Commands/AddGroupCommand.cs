@@ -28,7 +28,8 @@ public class AddGroupCommand : ICommand
         addGroupWindow.NewNameSet += (_, newName) =>
         {
             var newGroup = new NamedArray<Student>(newName);
-            if (addGroupWindow.IsNameWrong = !_mainWindow.AddGroup(newGroup))
+            addGroupWindow.IsNameWrong = !_mainWindow.AddGroup(newGroup);
+            if (addGroupWindow.IsNameWrong)
             {
                 MessageBox.Show(
                     "Group with such name already exists!",

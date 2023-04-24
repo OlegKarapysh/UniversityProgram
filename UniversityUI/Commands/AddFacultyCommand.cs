@@ -10,7 +10,11 @@ namespace UniversityUI.Commands;
 
 public class AddFacultyCommand : ICommand
 {
-    public event EventHandler? CanExecuteChanged;
+    public event EventHandler? CanExecuteChanged
+    {
+        add { }
+        remove { }
+    }
 
     private readonly MainWindowViewModel _mainWindow;
 
@@ -24,7 +28,8 @@ public class AddFacultyCommand : ICommand
         addFacultyWindow.NewNameSet += (_, newName) =>
         {
             var newFaculty = new NamedArray<NamedArray<Student>>(newName);
-            if (addFacultyWindow.IsNameWrong = !_mainWindow.AddFaculty(newFaculty))
+            addFacultyWindow.IsNameWrong = !_mainWindow.AddFaculty(newFaculty);
+            if (addFacultyWindow.IsNameWrong)
             {
                 MessageBox.Show(
                     "Faculty with such name already exists!",

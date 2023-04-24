@@ -22,14 +22,15 @@ public class ChangeGroupCommand : ICommand
 
     public void Execute(object? parameter)
     {
-        var oldName = _mainWindow.SelectedGroup;
+        var oldName = _mainWindow.SelectedGroup ?? string.Empty;
         var changeGroupWindow = new AddFacultyGroupWindow(
             "Change group", oldName);
         changeGroupWindow.NewNameSet += (_, newName) =>
         {
             var selectedStudent = _mainWindow.SelectedStudent;
             var studentFilter = _mainWindow.StudentFilter;
-            if (changeGroupWindow.IsNameWrong = !_mainWindow.RenameCurrentGroup(newName))
+            changeGroupWindow.IsNameWrong = !_mainWindow.RenameCurrentGroup(newName);
+            if (changeGroupWindow.IsNameWrong)
             {
                 MessageBox.Show(
                     "Group with such name already exists!",
