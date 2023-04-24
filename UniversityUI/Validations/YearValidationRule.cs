@@ -10,11 +10,12 @@ public class YearValidationRule : ValidationRule
 
     public override ValidationResult Validate(object value, CultureInfo cultureInfo)
     {
-        if (string.IsNullOrEmpty(value?.ToString()))
+        var input = value?.ToString();
+        if (string.IsNullOrEmpty(input))
         {
             return new ValidationResult(false, "This field is required!");
         }
-        if (!int.TryParse(value.ToString(), out var year))
+        if (!int.TryParse(input, out var year))
         {
             return new ValidationResult(false, "Year must be a number!");
         }

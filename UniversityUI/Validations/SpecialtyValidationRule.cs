@@ -10,11 +10,12 @@ public class SpecialtyValidationRule : ValidationRule
     
     public override ValidationResult Validate(object value, CultureInfo cultureInfo)
     {
-        if (string.IsNullOrEmpty(value?.ToString()))
+        var input = value?.ToString();
+        if (string.IsNullOrEmpty(input))
         {
             return new ValidationResult(false, "This field is required!");
         }
-        if (!Regex.IsMatch(value.ToString(), SpecialtyCodePattern))
+        if (!Regex.IsMatch(input, SpecialtyCodePattern))
         {
             return new ValidationResult(false,
                 "Must contain 2 - 10 letters!");
