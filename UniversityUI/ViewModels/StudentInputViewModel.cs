@@ -12,7 +12,7 @@ public class StudentInputViewModel : ViewModelBase
         set
         {
             _surname = value;
-            OnPropertyChanged(nameof(Surname));
+            OnPropertyChanged();
         }
     }
     public string Name
@@ -21,7 +21,7 @@ public class StudentInputViewModel : ViewModelBase
         set
         {
             _name = value;
-            OnPropertyChanged(nameof(Name));
+            OnPropertyChanged();
         }
     }
     public string? Patronymic
@@ -30,7 +30,7 @@ public class StudentInputViewModel : ViewModelBase
         set
         {
             _patronymic = value;
-            OnPropertyChanged(nameof(Patronymic));
+            OnPropertyChanged();
         }
     }
     public string BirthYear
@@ -39,7 +39,7 @@ public class StudentInputViewModel : ViewModelBase
         set
         {
             _birthYear = value;
-            OnPropertyChanged(nameof(BirthYear));
+            OnPropertyChanged();
         }
     }
     public string AverageMark
@@ -48,15 +48,15 @@ public class StudentInputViewModel : ViewModelBase
         set
         {
             _averageMark = value;
-            OnPropertyChanged(nameof(AverageMark));
+            OnPropertyChanged();
         }
     }
 
-    private string _surname;
-    private string _name;
+    private string _surname = string.Empty;
+    private string _name = string.Empty;
     private string? _patronymic;
-    private string _birthYear;
-    private string _averageMark;
+    private string _birthYear = string.Empty;
+    private string _averageMark = string.Empty;
 
     public StudentInputViewModel() : this(new Student()) { }
 

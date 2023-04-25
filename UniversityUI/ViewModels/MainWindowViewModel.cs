@@ -29,7 +29,7 @@ public class MainWindowViewModel : ViewModelBase
         set
         {
             _isFacultiesEnabled = value;
-            OnPropertyChanged(nameof(IsFacultiesEnabled));
+            OnPropertyChanged();
         }
     }
     public bool IsFilterEnabled
@@ -39,7 +39,7 @@ public class MainWindowViewModel : ViewModelBase
         {
             _isFilterEnabled = value;
             IsAverageMarkEnabled = value;
-            OnPropertyChanged(nameof(IsFilterEnabled));
+            OnPropertyChanged();
         }
     }
     public bool IsStudentFilterEnabled
@@ -48,7 +48,7 @@ public class MainWindowViewModel : ViewModelBase
         set
         {
             _isStudentFilterEnabled = value;
-            OnPropertyChanged(nameof(IsStudentFilterEnabled));
+            OnPropertyChanged();
         }
     }
 
@@ -58,7 +58,7 @@ public class MainWindowViewModel : ViewModelBase
         set
         {
             _isStudentInfoEnabled = value;
-            OnPropertyChanged(nameof(IsStudentInfoEnabled));
+            OnPropertyChanged();
         }
     }
 
@@ -68,7 +68,7 @@ public class MainWindowViewModel : ViewModelBase
         set
         {
             _facultyNames = value;
-            OnPropertyChanged(nameof(FacultyNames));
+            OnPropertyChanged();
         }
     }
     public ObservableCollection<string> GroupNames
@@ -77,7 +77,7 @@ public class MainWindowViewModel : ViewModelBase
         set
         {
             _groupNames = value;
-            OnPropertyChanged(nameof(GroupNames));
+            OnPropertyChanged();
         }
     }
     public ObservableCollection<string> StudentNames
@@ -86,7 +86,7 @@ public class MainWindowViewModel : ViewModelBase
         set
         {
             _studentNames = value;
-            OnPropertyChanged(nameof(StudentNames));
+            OnPropertyChanged();
         }
     }
 
@@ -96,7 +96,7 @@ public class MainWindowViewModel : ViewModelBase
         set
         {
             _selectedStudentInfo = value;
-            OnPropertyChanged(nameof(SelectedStudentInfo));
+            OnPropertyChanged();
         }
     }
 
@@ -108,7 +108,7 @@ public class MainWindowViewModel : ViewModelBase
             _selectedFaculty = value;
             RefreshObservableGroups(_currentFaculty = GetFacultyByName(value));
             RefreshFilter();
-            OnPropertyChanged(nameof(SelectedFaculty));
+            OnPropertyChanged();
         }
     }
     public string? SelectedGroup
@@ -119,7 +119,7 @@ public class MainWindowViewModel : ViewModelBase
             _selectedGroup = value;
             RefreshObservableStudents(_currentGroup = GetGroupByName(value, _currentFaculty));
             RefreshStudentFilter();
-            OnPropertyChanged(nameof(SelectedGroup));
+            OnPropertyChanged();
         }
     }
     public string? SelectedStudent
@@ -130,7 +130,7 @@ public class MainWindowViewModel : ViewModelBase
             _selectedStudent = value;
             CurrentStudent = GetStudentByName(value, _currentGroup);
             RefreshObservableStudentInfo(CurrentStudent);
-            OnPropertyChanged(nameof(SelectedStudent));
+            OnPropertyChanged();
         }
     }
 
@@ -140,7 +140,7 @@ public class MainWindowViewModel : ViewModelBase
         set
         {
             _filter = value;
-            OnPropertyChanged(nameof(Filter));
+            OnPropertyChanged();
             RefreshObservableGroups(_currentFaculty);
             SelectedGroup = GroupNames.FirstOrDefault();
         }
@@ -151,7 +151,7 @@ public class MainWindowViewModel : ViewModelBase
         set
         {
             _studentFilter = value;
-            OnPropertyChanged(nameof(StudentFilter));
+            OnPropertyChanged();
             RefreshObservableStudents(_currentGroup);
             SelectedStudent = StudentNames.FirstOrDefault();
         }
@@ -164,7 +164,7 @@ public class MainWindowViewModel : ViewModelBase
         {
             _specialty = value;
             RefreshMark(value);
-            OnPropertyChanged(nameof(Specialty));
+            OnPropertyChanged();
         }
     }
 
@@ -182,23 +182,24 @@ public class MainWindowViewModel : ViewModelBase
             return;
         }
         
-        var groups = _currentFaculty?
+        var groups = _currentFaculty
             .Where(g => g.Name.StartsWith(value))
-            .SelectMany(g => g);
-        if (groups?.Count() == 0)
+            .ToList();
+        if (groups.Count == 0)
         {
             AverageMarkSpecialty = "No groups found";
             return;
         }
-        var students = groups?.Select(s => s);
-        if (students?.Count() == 0)
+
+        var students = groups.SelectMany(g => g).ToList();
+        if (students.Count == 0)
         {
             AverageMarkSpecialty = "No students found";
             return;
         }
 
-        AverageMarkSpecialty = students!.Select(s => s.AverageMark)
-                                        .Average().ToString(CultureInfo.InvariantCulture);
+        AverageMarkSpecialty = students.Select(s => s.AverageMark)
+                                       .Average().ToString(CultureInfo.InvariantCulture);
     }
 
     public string AverageMarkSpecialty
@@ -207,7 +208,7 @@ public class MainWindowViewModel : ViewModelBase
         set
         {
             _averageMarkSpecialty = value;
-            OnPropertyChanged(nameof(AverageMarkSpecialty));
+            OnPropertyChanged();
         }
     }
 
@@ -217,11 +218,11 @@ public class MainWindowViewModel : ViewModelBase
         set
         {
             _isAverageMarkEnabled = value;
-            OnPropertyChanged(nameof(IsAverageMarkEnabled));
+            OnPropertyChanged();
         }
     }
     
-    public Student? CurrentStudent;
+    public Student? CurrentStudent { get; private set; }
     private bool _isFacultiesEnabled;
     private bool _isFilterEnabled;
     private bool _isStudentFilterEnabled;
@@ -233,13 +234,13 @@ public class MainWindowViewModel : ViewModelBase
     private string? _selectedStudent;
     private NamedArray<NamedArray<Student>>? _currentFaculty;
     private NamedArray<Student>? _currentGroup;
-    private ObservableCollection<string> _facultyNames;
-    private ObservableCollection<string> _groupNames;
-    private ObservableCollection<string> _studentNames;
-    private ObservableCollection<string> _selectedStudentInfo;
+    private ObservableCollection<string> _facultyNames = new();
+    private ObservableCollection<string> _groupNames = new();
+    private ObservableCollection<string> _studentNames = new();
+    private ObservableCollection<string> _selectedStudentInfo = new();
     private readonly DynamicArray<NamedArray<NamedArray<Student>>> _faculties;
-    private string _specialty;
-    private string _averageMarkSpecialty;
+    private string _specialty = string.Empty;
+    private string _averageMarkSpecialty = string.Empty;
     private bool _isAverageMarkEnabled;
 
     public MainWindowViewModel() : this(null) { }
@@ -266,14 +267,14 @@ public class MainWindowViewModel : ViewModelBase
         AverageMarkBySpecialtyCommand = new AverageMarkBySpecialtyCommand(this);
     }
 
-    public NamedArray<NamedArray<Student>>? GetFacultyByName(string? name) => 
+    private NamedArray<NamedArray<Student>>? GetFacultyByName(string? name) =>
         _faculties.FirstOrDefault(f => f.Name == name);
 
-    public NamedArray<Student>? GetGroupByName(
-        string? groupName, NamedArray<NamedArray<Student>>? faculty) => 
+    private static NamedArray<Student>? GetGroupByName(
+        string? groupName, NamedArray<NamedArray<Student>>? faculty) =>
             faculty?.FirstOrDefault(g => g.Name == groupName);
-    
-    public Student? GetStudentByName(string? name, NamedArray<Student>? group) => 
+
+    private static Student? GetStudentByName(string? name, NamedArray<Student>? group) =>
         group?.FirstOrDefault(s => s.ToString() == name);
 
     public bool AddFaculty(NamedArray<NamedArray<Student>> faculty)
@@ -382,11 +383,8 @@ public class MainWindowViewModel : ViewModelBase
 
     private bool FacultyExists(string name) => GetFacultyByName(name) is not null;
 
-    private bool GroupExists(string group, NamedArray<NamedArray<Student>>? faculty) =>
+    private static bool GroupExists(string group, NamedArray<NamedArray<Student>>? faculty) =>
         GetGroupByName(group, faculty) is not null;
-
-    private bool StudentExists(string name, NamedArray<Student>? group) =>
-        GetStudentByName(name, group) is not null;
 
     private void RefreshObservableFaculties() =>
         FacultyNames = new ObservableCollection<string>(
