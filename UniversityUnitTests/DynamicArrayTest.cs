@@ -44,7 +44,7 @@ public class DynamicArrayTest
     {
         // Arrange.
         FillDynamicArrayWithTestNumbers(_dynamicArrayOfInts);
-        var expected = int.MaxValue;
+        const int expected = int.MaxValue;
 
         // Act, Assert.
         for (int i = 0; i < _testNumbers.Length; i++)
@@ -147,25 +147,6 @@ public class DynamicArrayTest
         resultForNotEqual.Should().BeFalse();
     }
 
-    //[Fact]
-    //public void ComparingDynamicArraysOfStringsViaEquals_ReturnsTrueIfTheyEqual()
-    //{
-    //    // Arrange.
-    //    var equalArrayStrings = new DynamicArray<string>();
-    //    var notEqualArrayStrings = new DynamicArray<string>();
-    //    FillDynamicArrayWithTestStrings(_dynamicArrayOfStrings);
-    //    FillDynamicArrayWithTestStrings(equalArrayStrings);
-    //    FillDynamicArray(notEqualArrayStrings, _testStrings.Length, string.Empty);
-
-    //    // Act.
-    //    var resultForEqual = _dynamicArrayOfStrings.Equals(equalArrayStrings);
-    //    var resultForNotEqual = _dynamicArrayOfStrings.Equals(notEqualArrayStrings);
-
-    //    // Assert.
-    //    resultForEqual.Should().BeTrue();
-    //    resultForNotEqual.Should().BeFalse();
-    //}
-
     [Theory]
     [InlineData(0, 1, 256)]
     [InlineData(1, 1, 256)]
@@ -222,7 +203,7 @@ public class DynamicArrayTest
         {
             _dynamicArrayOfInts.Add(i);
         }
-        var result = _dynamicArrayOfInts.Select(x => x).ToArray();
+        var result = _dynamicArrayOfInts.ToArray();
 
         // Assert.
         result.Should().Equal(expected);
@@ -235,7 +216,7 @@ public class DynamicArrayTest
     public void AddingItemsToBegin_AddsItemsToBeginAndChangesCount(int count)
     {
         // Arrange.
-        var expected = Enumerable.Range(0, count).ToArray().Reverse();
+        var expected = Enumerable.Range(0, count).Reverse().ToArray();
 
         // Act.
         for (int i = 0; i < count; i++)
@@ -288,7 +269,7 @@ public class DynamicArrayTest
     public void RemoveMissingItem_ReturnsFalse()
     {
         // Arrange.
-        var missingItem = int.MaxValue;
+        const int missingItem = int.MaxValue;
 
         // Act.
         var result = _dynamicArrayOfInts.Remove(missingItem);
@@ -627,7 +608,7 @@ public class DynamicArrayTest
     }
 
     
-    private void FillDynamicArray(DynamicArray<int> dynamicArray, int count, int value = default)
+    private static void FillDynamicArray(DynamicArray<int> dynamicArray, int count, int value = default)
     {
         for (int i = 0; i < count; i++)
         {
@@ -643,7 +624,7 @@ public class DynamicArrayTest
         }
     }
 
-    private void FillDynamicArrayWithValues(DynamicArray<int> dynamicArray, int[] values)
+    private static void FillDynamicArrayWithValues(DynamicArray<int> dynamicArray, int[] values)
     {
         for (int i = 0; i < values.Length; i++)
         {
