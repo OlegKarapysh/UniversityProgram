@@ -6,7 +6,7 @@ namespace UniversityUI.Components;
 public partial class AddFacultyGroupWindow : Window
 {
     public event EventHandler<string>? NewNameSet;
-    public string NewName { get; set; }
+    public string NewName { get; set; } = string.Empty;
     public bool IsNameWrong { get; set; }
     
     private readonly string _oldName;

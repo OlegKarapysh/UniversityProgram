@@ -50,7 +50,7 @@ public partial class AddStudentWindow : Window
         NextButton.Visibility = _isNextButtonHidden ? Visibility.Collapsed : Visibility.Visible;
         SurnameTextBox.Text = _student.Surname;
         NameTextBox.Text = _student.Name;
-        PatronymicTextBox.Text = _student.Patronymic;
+        PatronymicTextBox.Text = _student.Patronymic ?? string.Empty;
         if (_student.Equals(new Student()))
         {
             BirthYearTextBox.Text = string.Empty;
@@ -80,14 +80,14 @@ public partial class AddStudentWindow : Window
             StudentSubmitted?.Invoke(this, _student);
             return true;
         }
-        catch (ArgumentException e)
+        catch (ArgumentException)
         {
             ShowInvalidStudentMessageBox();
             return false;
         }
     }
 
-    private void ShowInvalidStudentMessageBox() =>
+    private static void ShowInvalidStudentMessageBox() =>
         MessageBox.Show(
             "Student info is not valid! Fix all validation issues first.",
             "Validation failed", MessageBoxButton.OK, MessageBoxImage.Error);

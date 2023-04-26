@@ -6,13 +6,10 @@ namespace UniversityUI.Components;
 
 public partial class AverageMarkBySpecialtyWindow : Window
 {
-    private readonly MainWindowViewModel _mainWindowViewModel;
-    
     public AverageMarkBySpecialtyWindow(MainWindowViewModel mainWindowViewModel)
     {
-        _mainWindowViewModel = mainWindowViewModel;
         InitializeComponent();
-        DataContext = _mainWindowViewModel;
+        DataContext = mainWindowViewModel;
     }
     
     private void TextBox_OnFocus(object sender, RoutedEventArgs e) => ((TextBox)sender).SelectAll();
