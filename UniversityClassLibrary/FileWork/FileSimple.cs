@@ -1,6 +1,5 @@
 ﻿namespace UniversityClassLibrary.FileWork;
 
-// Базовый класс для работы с файлом
 class FileSimple
 {
     protected FileStream? fIn;
