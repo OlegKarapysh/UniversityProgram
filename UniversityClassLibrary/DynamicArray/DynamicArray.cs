@@ -245,7 +245,7 @@ public class DynamicArray<T> : IDynamicArray<T>, IComparable<DynamicArray<T>>
             throw new OutOfMemoryException("Not enough memory for this number of elements!");
         }
 
-        if (newSize < Count)
+        if (newSize <= Count)
         {
             DecreaseSize(newSize);
         }
@@ -428,7 +428,11 @@ public class DynamicArray<T> : IDynamicArray<T>, IComparable<DynamicArray<T>>
 
     private void IncreaseSize(int newSize)
     {
-        Reserve(newSize);
+        if (newSize > Capacity)
+        {
+            Reserve(newSize);
+        }
+
         for (int i = Count; i < newSize; i++)
         {
             _array[i] = new T();

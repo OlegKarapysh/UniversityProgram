@@ -83,6 +83,37 @@ public class DynamicArrayTest
         act.Should().Throw<ArgumentOutOfRangeException>();
     }
 
+    [Theory]
+    [InlineData(257, 1, 512)]
+    [InlineData(512, 512, 512)]
+    [InlineData(512, 513, 768)]
+    public void AddingItemsToArrayWithPresetCapacity_KeepsCapacityUntilItIsExceeded(
+        int capacity, int count, int expectedCapacity)
+    {
+        // Arrange.
+        var array = new DynamicArray<int>(capacity);
+
+        // Act.
+        FillDynamicArray(array, count);
+
+        // Assert.
+        array.Count.Should().Be(count);
+        array.Capacity.Should().Be(expectedCapacity);
+    }
+
+    [Fact]
+    public void ClearingEmptyArrayWithPresetCapacity_ReleasesCapacity()
+    {
+        // Arrange.
+        var array = new DynamicArray<int>(1);
+
+        // Act.
+        array.Clear();
+
+        // Assert.
+        array.Capacity.Should().Be(0);
+    }
+
     [Fact]
     public void CreatingCloneOfDynamicArray_ReturnsEquivalentArray()
     {
