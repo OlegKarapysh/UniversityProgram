@@ -34,7 +34,7 @@ public class NamedArrayTest
     public void ComparingTwoEqualNamedArrays_ReturnsZeroOrTrue(string name)
     {
         // Arrange.
-        _namedArray.Name = name;
+        _namedArray.UpdateName(name);
         var equalNamedArray = new NamedArray<int>(name);
 
         // Act.
@@ -57,8 +57,8 @@ public class NamedArrayTest
         string? name1, string? name2, int expected)
     {
         // Arrange.
-        _namedArray.Name = name1!;
-        var anotherNamedArray = new NamedArray<int>(name2!);
+        _namedArray.UpdateName(name1);
+        var anotherNamedArray = new NamedArray<int>(name2);
 
         // Act.
         var result = _namedArray.CompareTo(anotherNamedArray);
@@ -76,7 +76,7 @@ public class NamedArrayTest
     public void SettingNullName_SetsEmptyString()
     {
         // Act.
-        _namedArray.Name = null!;
+        _namedArray.UpdateName(null);
 
         // Assert.
         _namedArray.Name.Should().Be(string.Empty);
@@ -116,7 +116,7 @@ public class NamedArrayTest
 
         // Act.
         var clone = (NamedArray<int>)original.Clone();
-        clone.Name = "changed";
+        clone.UpdateName("changed");
         clone.Add(2);
 
         // Assert.

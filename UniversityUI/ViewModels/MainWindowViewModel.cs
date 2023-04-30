@@ -282,7 +282,7 @@ public class MainWindowViewModel : ViewModelBase
         if (FacultyExists(faculty.Name)) return false;
         
         _faculties.Add(faculty);
-        _faculties.Ordering(_faculties.Count - 1);
+        _faculties.ReorderAt(_faculties.Count - 1);
         RefreshObservableFaculties();
         RefreshFacultiesEnabled();
         return true;
@@ -293,7 +293,7 @@ public class MainWindowViewModel : ViewModelBase
         if (GroupExists(group.Name, _currentFaculty)) return false;
         
         _currentFaculty!.Add(group);
-        _currentFaculty.Ordering(_currentFaculty.Count - 1);
+        _currentFaculty.ReorderAt(_currentFaculty.Count - 1);
         RefreshFilter();
         RefreshObservableGroups(_currentFaculty);
         return true;
@@ -310,18 +310,21 @@ public class MainWindowViewModel : ViewModelBase
     {
         if (FacultyExists(newName)) return false;
         
-        _currentFaculty!.Name = newName;
-        _faculties.Ordering(_faculties.IndexOf(_currentFaculty));
+        _currentFaculty!.UpdateName(newName);
+        _faculties.ReorderAt(_faculties.IndexOf(_currentFaculty));
         RefreshObservableFaculties();
         return true;
     }
 
     public bool RenameCurrentGroup(string newName)
     {
-        if (GroupExists(newName, _currentFaculty)) return false;
+        if (GroupExists(newName, _currentFaculty))
+        {
+            return false;
+        }
 
-        _currentGroup!.Name = newName;
-        _currentFaculty!.Ordering(_currentFaculty.IndexOf(_currentGroup));
+        _currentGroup!.UpdateName(newName);
+        _currentFaculty!.ReorderAt(_currentFaculty.IndexOf(_currentGroup));
         RefreshObservableGroups(_currentFaculty);
         Filter = string.Empty;
         return true;
@@ -334,7 +337,7 @@ public class MainWindowViewModel : ViewModelBase
         CurrentStudent!.Patronymic = student.Patronymic;
         CurrentStudent!.AverageMark = student.AverageMark;
         CurrentStudent!.BirthYear = student.BirthYear;
-        _currentGroup!.Ordering(_currentGroup.IndexOf(CurrentStudent));
+        _currentGroup!.ReorderAt(_currentGroup.IndexOf(CurrentStudent));
         RefreshObservableStudents(_currentGroup);
         RefreshObservableStudentInfo(CurrentStudent);
         StudentFilter = string.Empty;

@@ -14,9 +14,9 @@ public class DynamicArrayTest
         var da = new DynamicArray<NamedArray<int>>();
         da.Add(new NamedArray<int>("fc"));
         da.Add(new NamedArray<int>("a"));
-        da.Ordering(da.Count - 1);
+        da.ReorderAt(da.Count - 1);
         da.Add(new NamedArray<int>("b"));
-        da.Ordering(da.Count - 1);
+        da.ReorderAt(da.Count - 1);
         
         da[0].Name.Should().Be("a");
         da[1].Name.Should().Be("b");
@@ -444,7 +444,7 @@ public class DynamicArrayTest
         for (int i = 0; i < values.Length; i++)
         {
             _dynamicArrayOfInts.Add(values[i]);
-            _dynamicArrayOfInts.Ordering(i);
+            _dynamicArrayOfInts.ReorderAt(i);
         }
         var result = _dynamicArrayOfInts.ToArray();
 
@@ -624,13 +624,12 @@ public class DynamicArrayTest
     {
         // Arrange.
         var original = new DynamicArray<NamedArray<int>>();
-        var item = new NamedArray<int>("initial");
-        item.Add(1);
+        var item = new NamedArray<int>("initial") { 1 };
         original.Add(item);
 
         // Act.
         var clone = (DynamicArray<NamedArray<int>>)original.Clone();
-        clone[0].Name = "changed";
+        clone[0].UpdateName("changed");
         clone[0].Add(2);
 
         // Assert.
