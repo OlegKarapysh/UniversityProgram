@@ -1,5 +1,6 @@
 using UniversityClassLibrary.DynamicArray;
 using UniversityClassLibrary.NamedArray;
+using UniversityClassLibrary.Student;
 
 namespace University.Tests;
 
@@ -635,6 +636,81 @@ public class DynamicArrayTest
         // Assert.
         original[0].Name.Should().Be("initial");
         original[0].Count.Should().Be(1);
+    }
+
+    [Theory]
+    [InlineData(new int[0], new int[0])]
+    [InlineData(new [] { 1 }, new [] { 1 })]
+    [InlineData(new [] { -2, -1, 0, 1, 2 }, new [] { 2, 1, 0, -1, -2 })]
+    [InlineData(new [] { 1, -1, 1, -1, 0 }, new [] { 1, 1, 0, -1, -1 })]
+    public void SortingDynamicArrayWithCustomComparer_SortsUsingComparer(
+        int[] values, int[] expected)
+    {
+        // Arrange.
+        FillDynamicArrayWithValues(_dynamicArrayOfInts, values);
+        var descendingComparer = Comparer<int>.Create((left, right) => right.CompareTo(left));
+
+        // Act.
+        _dynamicArrayOfInts.Sort(descendingComparer);
+        var result = _dynamicArrayOfInts.ToArray();
+
+        // Assert.
+        result.Should().Equal(expected);
+    }
+
+    [Fact]
+    public void SortingDynamicArrayWithNullComparer_SortsUsingDefaultComparison()
+    {
+        // Arrange.
+        FillDynamicArrayWithValues(_dynamicArrayOfInts, new [] { 2, -1, 0, 1, -2 });
+
+        // Act.
+        _dynamicArrayOfInts.Sort(null);
+        var result = _dynamicArrayOfInts.ToArray();
+
+        // Assert.
+        result.Should().Equal(-2, -1, 0, 1, 2);
+    }
+
+    [Fact]
+    public void SortingNamedArraysWithDynamicArraySizeComparer_SortsByCountInsteadOfName()
+    {
+        // Arrange.
+        var groups = new DynamicArray<NamedArray<int>>
+        {
+            new("A") { 1, 2, 3 },
+            new("B") { 1 },
+            new("C") { 1, 2 }
+        };
+
+        // Act.
+        groups.Sort(new DynamicArraySizeComparer<int>());
+        var sortedBySize = groups.Select(g => g.Name).ToArray();
+        groups.Sort(new NamedArrayComparer<int>());
+        var sortedByName = groups.Select(g => g.Name).ToArray();
+
+        // Assert.
+        sortedBySize.Should().Equal("B", "C", "A");
+        sortedByName.Should().Equal("A", "B", "C");
+    }
+
+    [Fact]
+    public void SortingStudentsWithStudentFullNameComparer_SortsByFullName()
+    {
+        // Arrange.
+        var group = new NamedArray<Student>("KS1")
+        {
+            new("Bob", "Turing", "Second"),
+            new("Alan", "Turing", "First"),
+            new("Alan", "Adams", null)
+        };
+
+        // Act.
+        group.Sort(new StudentFullNameComparer());
+        var result = group.Select(s => s.ToString()).ToArray();
+
+        // Assert.
+        result.Should().Equal("Adams Alan", "Turing Alan First", "Turing Bob Second");
     }
 
     

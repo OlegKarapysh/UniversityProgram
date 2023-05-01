@@ -92,23 +92,17 @@ public class DynamicArray<T> : IDynamicArray<T> where T : IComparable<T>, new()
     #region OverloadedOperators
     public static bool operator !(DynamicArray<T> array) => array.Count == 0;
 
-    public static bool operator ==(DynamicArray<T> left, DynamicArray<T> right)
-        => left.CompareTo(right) == 0;
+    public static bool operator ==(DynamicArray<T> left, DynamicArray<T> right) => left.CompareTo(right) == 0;
 
-    public static bool operator !=(DynamicArray<T> left, DynamicArray<T> right)
-        => !(left == right);
+    public static bool operator !=(DynamicArray<T> left, DynamicArray<T> right) => !(left == right);
 
-    public static bool operator <(DynamicArray<T> left, DynamicArray<T> right)
-        => left.CompareTo(right) < 0;
+    public static bool operator <(DynamicArray<T> left, DynamicArray<T> right) => left.CompareTo(right) < 0;
 
-    public static bool operator >(DynamicArray<T> left, DynamicArray<T> right)
-        => left.CompareTo(right) > 0;
+    public static bool operator >(DynamicArray<T> left, DynamicArray<T> right) => left.CompareTo(right) > 0;
 
-    public static bool operator <=(DynamicArray<T> left, DynamicArray<T> right)
-        => left.CompareTo(right) <= 0;
+    public static bool operator <=(DynamicArray<T> left, DynamicArray<T> right) => left.CompareTo(right) <= 0;
 
-    public static bool operator >=(DynamicArray<T> left, DynamicArray<T> right)
-        => left.CompareTo(right) >= 0;
+    public static bool operator >=(DynamicArray<T> left, DynamicArray<T> right) => left.CompareTo(right) >= 0;
     #endregion
 
     #region InterfacesImplementation
@@ -276,6 +270,22 @@ public class DynamicArray<T> : IDynamicArray<T> where T : IComparable<T>, new()
         QuickSort(_array, 0, Count - 1);
     }
 
+    public void Sort(IComparer<T>? comparer)
+    {
+        if (comparer is null)
+        {
+            Sort();
+            return;
+        }
+
+        if (Count <= 1)
+        {
+            return;
+        }
+
+        QuickSort(_array, 0, Count - 1, comparer);
+    }
+
     public int IndexOfBinary(T item)
     {
         if (Count == 0)
@@ -374,6 +384,41 @@ public class DynamicArray<T> : IDynamicArray<T> where T : IComparable<T>, new()
         if (l < right)
         {
             QuickSort(array, l, right);
+        }
+    }
+
+    private static void QuickSort(T[] array, int left, int right, IComparer<T> comparer)
+    {
+        var l = left;
+        var r = right;
+        var pivot = array[(left + right) / 2];
+
+        while (l <= r)
+        {
+            while (comparer.Compare(array[l], pivot) < 0)
+            {
+                l++;
+            }
+
+            while (comparer.Compare(array[r], pivot) > 0)
+            {
+                r--;
+            }
+            if (l <= r)
+            {
+                (array[l], array[r]) = (array[r], array[l]);
+                l++;
+                r--;
+            }
+        }
+
+        if (left < r)
+        {
+            QuickSort(array, left, r, comparer);
+        }
+        if (l < right)
+        {
+            QuickSort(array, l, right, comparer);
         }
     }
 
