@@ -81,7 +81,7 @@ public class DynamicArrayTest
         Action act = () => { new DynamicArray<int>(invalidCapacity); };
 
         // Act, Assert.
-        act.Should().Throw<ArgumentOutOfRangeException>();
+        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("capacity");
     }
 
     [Theory]
@@ -560,7 +560,7 @@ public class DynamicArrayTest
         Action act = () => _dynamicArrayOfInts.Resize(invalidSize);
 
         // Act, Assert.
-        act.Should().Throw<ArgumentOutOfRangeException>();
+        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("newSize");
     }
 
     [Theory]

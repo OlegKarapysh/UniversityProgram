@@ -144,26 +144,13 @@ public class DynamicArray<T> : IDynamicArray<T> where T : IComparable<T>, new()
 
     public bool Remove(T item)
     {
-        int targetIndex = IndexOf(item);
-
+        var targetIndex = IndexOf(item);
         if (targetIndex == ItemNotFound)
         {
             return false;
         }
 
-        try
-        {
-            for (int i = targetIndex; i < Count - 1; i++)
-            {
-                _array[i] = _array[i + 1];
-            }
-            Resize(Count - 1);
-        }
-        catch (Exception)
-        {
-            return false;
-        }
-
+        RemoveAt(targetIndex);
         return true;
     }
 
@@ -260,15 +247,7 @@ public class DynamicArray<T> : IDynamicArray<T> where T : IComparable<T>, new()
 
     public void AddSorted(T item) => Insert(FindIndexToInsertSorted(item), item);
 
-    public void Sort()
-    {
-        if (Count <= 1)
-        {
-            return;
-        }
-
-        QuickSort(_array, 0, Count - 1);
-    }
+    public void Sort() => QuickSort(new ItemComparer());
 
     public void Sort(IComparer<T>? comparer)
     {
@@ -278,12 +257,7 @@ public class DynamicArray<T> : IDynamicArray<T> where T : IComparable<T>, new()
             return;
         }
 
-        if (Count <= 1)
-        {
-            return;
-        }
-
-        QuickSort(_array, 0, Count - 1, comparer);
+        QuickSort(comparer);
     }
 
     public int IndexOfBinary(T item)
@@ -352,42 +326,21 @@ public class DynamicArray<T> : IDynamicArray<T> where T : IComparable<T>, new()
         return ReserveResult.ArrayNotReallocated;
     }
 
-    private static void QuickSort(T[] array, int left, int right)
+    private readonly struct ItemComparer : IComparer<T>
     {
-        var l = left;
-        var r = right;
-        var pivot = array[(left + right) / 2];
+        public int Compare(T? left, T? right) => left!.CompareTo(right);
+    }
 
-        while (l <= r)
+    private void QuickSort<TComparer>(TComparer comparer) where TComparer : IComparer<T>
+    {
+        if (Count > 1)
         {
-            while (array[l].CompareTo(pivot) < 0)
-            {
-                l++;
-            }
-
-            while (array[r].CompareTo(pivot) > 0)
-            {
-                r--;
-            }
-            if (l <= r)
-            {
-                (array[l], array[r]) = (array[r], array[l]);
-                l++;
-                r--;
-            }
-        }
-
-        if (left < r)
-        {
-            QuickSort(array, left, r);
-        }
-        if (l < right)
-        {
-            QuickSort(array, l, right);
+            QuickSort(_array, 0, Count - 1, comparer);
         }
     }
 
-    private static void QuickSort(T[] array, int left, int right, IComparer<T> comparer)
+    private static void QuickSort<TComparer>(T[] array, int left, int right, TComparer comparer)
+        where TComparer : IComparer<T>
     {
         var l = left;
         var r = right;
@@ -496,7 +449,7 @@ public class DynamicArray<T> : IDynamicArray<T> where T : IComparable<T>, new()
     {
         if (argument < 0)
         {
-            throw new ArgumentOutOfRangeException($"{argName} cannot be negative!");
+            throw new ArgumentOutOfRangeException(argName, argument, "Value cannot be negative!");
         }
     }
     #endregion
