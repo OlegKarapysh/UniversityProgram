@@ -16,10 +16,12 @@ public sealed class NamedArray<T> : DynamicArray<T>, IComparable<NamedArray<T>> 
     
     public NamedArray(NamedArray<T>? namedArray) : base(namedArray)
     {
-        if (namedArray is not null)
+        if (namedArray is null)
         {
-            Name = namedArray.Name;
+            return;
         }
+        
+        UpdateName(namedArray.Name);
     }
 
     public void UpdateName(string? newName)
@@ -49,7 +51,7 @@ public sealed class NamedArray<T> : DynamicArray<T>, IComparable<NamedArray<T>> 
         other is null ? 1 : string.Compare(Name, other.Name, StringComparison.Ordinal);
 
     // ReSharper disable once NonReadonlyMemberInGetHashCode
-    public override int GetHashCode() => HashFNV.GetHashForString(Name);
+    public override int GetHashCode() => HashFnv.GetHashForString(Name);
 
     public override string ToString() =>
         $"Named array name: {Name}, count: {Count}, " +

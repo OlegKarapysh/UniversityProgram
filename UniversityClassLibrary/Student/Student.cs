@@ -78,7 +78,7 @@ public class Student : IStudent
     public bool Equals(Student? other) => CompareTo(other) == 0;
 
     // ReSharper disable once NonReadonlyMemberInGetHashCode
-    public override int GetHashCode() => HashFNV.GetHashForStrings(Surname, Name, Patronymic);
+    public override int GetHashCode() => HashFnv.GetHashForStrings(Surname, Name, Patronymic);
 
     public override string ToString() => 
         $"{Surname} {Name}" + (string.IsNullOrEmpty(Patronymic) ? "" : $" {Patronymic}");

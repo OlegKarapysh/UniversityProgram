@@ -1,15 +1,15 @@
 ﻿namespace UniversityClassLibrary.HashCodes;
 
-public static class HashFNV
+public static class HashFnv
 {
-    public const int FnvOffsetBasis = unchecked((int)2166136261);
-    public const int FnvPrime = 16777619;
+    private const int FnvOffsetBasis = unchecked((int)2166136261);
+    private const int FnvPrime = 16777619;
     
     public static int GetHashForString(string? s)
     {
         if (s is null)
         {
-            return 1;
+            return 0;
         }
         unchecked
         {
@@ -39,4 +39,3 @@ public static class HashFNV
         }
     }
 }
-
