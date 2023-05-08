@@ -1,4 +1,3 @@
 ﻿using BenchmarkDotNet.Running;
-using University.Benchmarks;
 
-BenchmarkRunner.Run<DynamicArrayBenchmarks>(args: args);
+BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
