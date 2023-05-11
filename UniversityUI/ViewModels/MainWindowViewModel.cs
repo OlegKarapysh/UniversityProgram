@@ -163,54 +163,12 @@ public class MainWindowViewModel : ViewModelBase
         set
         {
             _specialty = value;
-            RefreshMark(value);
             OnPropertyChanged();
+            OnPropertyChanged(nameof(AverageMarkSpecialty));
         }
     }
 
-    private void RefreshMark(string value)
-    {
-        if (string.IsNullOrEmpty(value) || value.Length <= 1)
-        {
-            AverageMarkSpecialty = "";
-            return;
-        }
-        
-        if (_currentFaculty is null)
-        {
-            AverageMarkSpecialty = "No faculty found";
-            return;
-        }
-        
-        var groups = _currentFaculty
-            .Where(g => g.Name.StartsWith(value))
-            .ToList();
-        if (groups.Count == 0)
-        {
-            AverageMarkSpecialty = "No groups found";
-            return;
-        }
-
-        var students = groups.SelectMany(g => g).ToList();
-        if (students.Count == 0)
-        {
-            AverageMarkSpecialty = "No students found";
-            return;
-        }
-
-        AverageMarkSpecialty = students.Select(s => s.AverageMark)
-                                       .Average().ToString(CultureInfo.InvariantCulture);
-    }
-
-    public string AverageMarkSpecialty
-    {
-        get => _averageMarkSpecialty;
-        set
-        {
-            _averageMarkSpecialty = value;
-            OnPropertyChanged();
-        }
-    }
+    public string AverageMarkSpecialty => GetAverageMark(Specialty);
 
     public bool IsAverageMarkEnabled
     {
@@ -240,14 +198,14 @@ public class MainWindowViewModel : ViewModelBase
     private ObservableCollection<string> _selectedStudentInfo = new();
     private readonly DynamicArray<NamedArray<NamedArray<Student>>> _faculties;
     private string _specialty = string.Empty;
-    private string _averageMarkSpecialty = string.Empty;
     private bool _isAverageMarkEnabled;
 
     public MainWindowViewModel() : this(null) { }
 
     public MainWindowViewModel(DynamicArray<NamedArray<NamedArray<Student>>>? faculties)
     {
-        _faculties = faculties ?? new DynamicArray<NamedArray<NamedArray<Student>>>();
+        _faculties = new DynamicArray<NamedArray<NamedArray<Student>>>(faculties);
+        SortFaculties();
         RefreshObservableFaculties();
         RefreshFacultiesEnabled();
         RefreshObservableGroups(_faculties.FirstOrDefault());
@@ -276,6 +234,22 @@ public class MainWindowViewModel : ViewModelBase
 
     private static Student? GetStudentByName(string? name, NamedArray<Student>? group) =>
         group?.FirstOrDefault(s => s.ToString() == name);
+
+    private string GetAverageMark(string specialty)
+    {
+        if (string.IsNullOrEmpty(specialty) || specialty.Length <= 1) return string.Empty;
+        if (_currentFaculty is null) return "No faculty found";
+
+        var groups = _currentFaculty
+            .Where(g => g.Name.StartsWith(specialty))
+            .ToList();
+        if (groups.Count == 0) return "No groups found";
+
+        var students = groups.SelectMany(g => g).ToList();
+        if (students.Count == 0) return "No students found";
+
+        return students.Average(s => s.AverageMark).ToString(CultureInfo.InvariantCulture);
+    }
 
     public bool AddFaculty(NamedArray<NamedArray<Student>> faculty)
     {
@@ -310,8 +284,10 @@ public class MainWindowViewModel : ViewModelBase
     {
         if (FacultyExists(newName)) return false;
         
+        // Binary search needs a sorted array, so the index is found before the name changes.
+        var index = _faculties.IndexOfBinary(_currentFaculty!);
         _currentFaculty!.UpdateName(newName);
-        _faculties.ReorderAt(_faculties.IndexOf(_currentFaculty));
+        _faculties.ReorderAt(index);
         RefreshObservableFaculties();
         return true;
     }
@@ -323,8 +299,9 @@ public class MainWindowViewModel : ViewModelBase
             return false;
         }
 
+        var index = _currentFaculty!.IndexOfBinary(_currentGroup!);
         _currentGroup!.UpdateName(newName);
-        _currentFaculty!.ReorderAt(_currentFaculty.IndexOf(_currentGroup));
+        _currentFaculty.ReorderAt(index);
         RefreshObservableGroups(_currentFaculty);
         Filter = string.Empty;
         return true;
@@ -332,12 +309,13 @@ public class MainWindowViewModel : ViewModelBase
 
     public void ChangeCurrentStudent(Student student)
     {
+        var index = _currentGroup!.IndexOfBinary(CurrentStudent!);
         CurrentStudent!.Surname = student.Surname;
         CurrentStudent!.Name = student.Name;
         CurrentStudent!.Patronymic = student.Patronymic;
         CurrentStudent!.AverageMark = student.AverageMark;
         CurrentStudent!.BirthYear = student.BirthYear;
-        _currentGroup!.ReorderAt(_currentGroup.IndexOf(CurrentStudent));
+        _currentGroup.ReorderAt(index);
         RefreshObservableStudents(_currentGroup);
         RefreshObservableStudentInfo(CurrentStudent);
         StudentFilter = string.Empty;
@@ -349,7 +327,7 @@ public class MainWindowViewModel : ViewModelBase
         if (_currentFaculty is null) return DynamicArray<int>.ItemNotFound;
 
         var name = _currentFaculty.Name;
-        var indexOfRemovedFaculty = _faculties.IndexOf(_currentFaculty);
+        var indexOfRemovedFaculty = _faculties.IndexOfBinary(_currentFaculty);
         _faculties.RemoveAt(indexOfRemovedFaculty);
         FacultyNames.Remove(name);
         RefreshFacultiesEnabled();
@@ -361,7 +339,7 @@ public class MainWindowViewModel : ViewModelBase
         if (_currentFaculty is null || _currentGroup is null) return DynamicArray<int>.ItemNotFound;
 
         var name = _currentGroup.Name;
-        var indexOfRemovedGroup = _currentFaculty.IndexOf(_currentGroup);
+        var indexOfRemovedGroup = _currentFaculty.IndexOfBinary(_currentGroup);
         _currentFaculty.RemoveAt(indexOfRemovedGroup);
         RefreshFilter();
         GroupNames.Remove(name);
@@ -376,12 +354,24 @@ public class MainWindowViewModel : ViewModelBase
         }
         
         var studentName = CurrentStudent.ToString();
-        // TODO: use IndexOfBinary method for binary search.
-        var indexOfRemovedStudent = _currentGroup.IndexOf(CurrentStudent);
+        var indexOfRemovedStudent = _currentGroup.IndexOfBinary(CurrentStudent);
         _currentGroup.RemoveAt(indexOfRemovedStudent);
         RefreshStudentFilter();
         StudentNames.Remove(studentName);
         return indexOfRemovedStudent;
+    }
+
+    private void SortFaculties()
+    {
+        foreach (var faculty in _faculties)
+        {
+            foreach (var group in faculty)
+            {
+                group.Sort();
+            }
+            faculty.Sort();
+        }
+        _faculties.Sort();
     }
 
     private bool FacultyExists(string name) => GetFacultyByName(name) is not null;
