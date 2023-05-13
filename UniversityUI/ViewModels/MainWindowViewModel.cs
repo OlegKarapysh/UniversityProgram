@@ -6,6 +6,7 @@ using UniversityClassLibrary.DynamicArray;
 using UniversityClassLibrary.NamedArray;
 using UniversityClassLibrary.Student;
 using UniversityUI.Commands;
+using UniversityUI.Services;
 
 namespace UniversityUI.ViewModels;
 
@@ -200,9 +201,9 @@ public class MainWindowViewModel : ViewModelBase
     private string _specialty = string.Empty;
     private bool _isAverageMarkEnabled;
 
-    public MainWindowViewModel() : this(null) { }
-
-    public MainWindowViewModel(DynamicArray<NamedArray<NamedArray<Student>>>? faculties)
+    public MainWindowViewModel(
+        IDialogService dialogService,
+        DynamicArray<NamedArray<NamedArray<Student>>>? faculties = null)
     {
         _faculties = new DynamicArray<NamedArray<NamedArray<Student>>>(faculties);
         SortFaculties();
@@ -212,17 +213,17 @@ public class MainWindowViewModel : ViewModelBase
         RefreshFilter();
         SelectedFaculty = FacultyNames.FirstOrDefault();
         SelectedGroup = GroupNames.FirstOrDefault();
-        AddFacultyCommand = new AddFacultyCommand(this);
+        AddFacultyCommand = new AddFacultyCommand(this, dialogService);
         DeleteFacultyCommand = new DeleteFacultyCommand(this);
-        ChangeFacultyCommand = new ChangeFacultyCommand(this);
-        AddGroupCommand = new AddGroupCommand(this);
+        ChangeFacultyCommand = new ChangeFacultyCommand(this, dialogService);
+        AddGroupCommand = new AddGroupCommand(this, dialogService);
         DeleteGroupCommand = new DeleteGroupCommand(this);
-        ChangeGroupCommand = new ChangeGroupCommand(this);
-        AddStudentCommand = new AddStudentCommand(this);
+        ChangeGroupCommand = new ChangeGroupCommand(this, dialogService);
+        AddStudentCommand = new AddStudentCommand(this, dialogService);
         DeleteStudentCommand = new DeleteStudentCommand(this);
-        ChangeStudentCommand = new ChangeStudentCommand(this);
-        HelpCommand = new HelpCommand();
-        AverageMarkBySpecialtyCommand = new AverageMarkBySpecialtyCommand(this);
+        ChangeStudentCommand = new ChangeStudentCommand(this, dialogService);
+        HelpCommand = new HelpCommand(dialogService);
+        AverageMarkBySpecialtyCommand = new AverageMarkBySpecialtyCommand(this, dialogService);
     }
 
     private NamedArray<NamedArray<Student>>? GetFacultyByName(string? name) =>
@@ -273,11 +274,14 @@ public class MainWindowViewModel : ViewModelBase
         return true;
     }
 
-    public void AddStudent(Student student)
+    public bool AddStudent(Student student)
     {
+        if (StudentExists(student.ToString(), _currentGroup)) return false;
+
         _currentGroup!.AddSorted(student);
         RefreshStudentFilter();
         RefreshObservableStudents(_currentGroup);
+        return true;
     }
     
     public bool RenameCurrentFaculty(string newName)
@@ -307,9 +311,12 @@ public class MainWindowViewModel : ViewModelBase
         return true;
     }
 
-    public void ChangeCurrentStudent(Student student)
+    public bool ChangeCurrentStudent(Student student)
     {
-        var index = _currentGroup!.IndexOfBinary(CurrentStudent!);
+        var newName = student.ToString();
+        if (newName != CurrentStudent!.ToString() && StudentExists(newName, _currentGroup)) return false;
+
+        var index = _currentGroup!.IndexOfBinary(CurrentStudent);
         CurrentStudent!.Surname = student.Surname;
         CurrentStudent!.Name = student.Name;
         CurrentStudent!.Patronymic = student.Patronymic;
@@ -319,7 +326,8 @@ public class MainWindowViewModel : ViewModelBase
         RefreshObservableStudents(_currentGroup);
         RefreshObservableStudentInfo(CurrentStudent);
         StudentFilter = string.Empty;
-        SelectedStudent = student.ToString();
+        SelectedStudent = newName;
+        return true;
     }
 
     public int RemoveCurrentFaculty()
@@ -378,6 +386,9 @@ public class MainWindowViewModel : ViewModelBase
 
     private static bool GroupExists(string group, NamedArray<NamedArray<Student>>? faculty) =>
         GetGroupByName(group, faculty) is not null;
+
+    private static bool StudentExists(string name, NamedArray<Student>? group) =>
+        GetStudentByName(name, group) is not null;
 
     private void RefreshObservableFaculties() =>
         FacultyNames = new ObservableCollection<string>(

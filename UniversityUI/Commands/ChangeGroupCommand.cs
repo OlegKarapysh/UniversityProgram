@@ -1,7 +1,6 @@
 ﻿using System;
-using System.Windows;
 using System.Windows.Input;
-using UniversityUI.Components;
+using UniversityUI.Services;
 using UniversityUI.ViewModels;
 
 namespace UniversityUI.Commands;
@@ -15,33 +14,32 @@ public class ChangeGroupCommand : ICommand
     }
     
     private readonly MainWindowViewModel _mainWindow;
+    private readonly IDialogService _dialogService;
 
-    public ChangeGroupCommand(MainWindowViewModel mainWindow) => _mainWindow = mainWindow;
+    public ChangeGroupCommand(MainWindowViewModel mainWindow, IDialogService dialogService)
+    {
+        _mainWindow = mainWindow;
+        _dialogService = dialogService;
+    }
 
     public bool CanExecute(object? parameter) => _mainWindow.SelectedGroup is not null;
 
-    public void Execute(object? parameter)
+    public void Execute(object? parameter) => _dialogService.ShowNameDialog(
+        "Change group", _mainWindow.SelectedGroup ?? string.Empty, TryRenameGroup);
+
+    private bool TryRenameGroup(string newName)
     {
-        var oldName = _mainWindow.SelectedGroup ?? string.Empty;
-        var changeGroupWindow = new AddFacultyGroupWindow(
-            "Change group", oldName);
-        changeGroupWindow.NewNameSet += (_, newName) =>
+        var selectedStudent = _mainWindow.SelectedStudent;
+        var studentFilter = _mainWindow.StudentFilter;
+        if (!_mainWindow.RenameCurrentGroup(newName))
         {
-            var selectedStudent = _mainWindow.SelectedStudent;
-            var studentFilter = _mainWindow.StudentFilter;
-            changeGroupWindow.IsNameWrong = !_mainWindow.RenameCurrentGroup(newName);
-            if (changeGroupWindow.IsNameWrong)
-            {
-                MessageBox.Show(
-                    "Group with such name already exists!",
-                    "Invalid name",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
-            _mainWindow.SelectedGroup = newName;
-            _mainWindow.StudentFilter = studentFilter;
-            _mainWindow.SelectedStudent = selectedStudent;
-        };
-        changeGroupWindow.ShowDialog();
+            _dialogService.ShowError("Group with such name already exists!", "Invalid name");
+            return false;
+        }
+
+        _mainWindow.SelectedGroup = newName;
+        _mainWindow.StudentFilter = studentFilter;
+        _mainWindow.SelectedStudent = selectedStudent;
+        return true;
     }
 }

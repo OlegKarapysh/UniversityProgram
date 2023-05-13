@@ -11,6 +11,7 @@ namespace UniversityUI.Components;
 public partial class AddStudentWindow : Window
 {
     public event EventHandler<Student>? StudentSubmitted;
+    public bool IsStudentCorrect { get; set; }
 
     private readonly List<TextBox> _textBoxes;
     private readonly string _name;
@@ -78,7 +79,7 @@ public partial class AddStudentWindow : Window
         {
             _student = _studentViewModel.GetStudent();
             StudentSubmitted?.Invoke(this, _student);
-            return true;
+            return IsStudentCorrect;
         }
         catch (ArgumentException)
         {

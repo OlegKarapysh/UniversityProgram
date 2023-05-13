@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Windows.Input;
 using UniversityClassLibrary.Student;
-using UniversityUI.Components;
+using UniversityUI.Services;
 using UniversityUI.ViewModels;
 
 namespace UniversityUI.Commands;
@@ -15,19 +15,28 @@ public class AddStudentCommand : ICommand
     }
     
     private readonly MainWindowViewModel _mainWindow;
+    private readonly IDialogService _dialogService;
 
-    public AddStudentCommand(MainWindowViewModel mainWindow) => _mainWindow = mainWindow;
+    public AddStudentCommand(MainWindowViewModel mainWindow, IDialogService dialogService)
+    {
+        _mainWindow = mainWindow;
+        _dialogService = dialogService;
+    }
 
     public bool CanExecute(object? parameter) => _mainWindow.SelectedGroup is not null;
 
-    public void Execute(object? parameter)
+    public void Execute(object? parameter) =>
+        _dialogService.ShowStudentDialog("Add student", true, new Student(), TryAddStudent);
+
+    private bool TryAddStudent(Student student)
     {
-        var addStudentWindow = new AddStudentWindow("Add student", false, new Student());
-        addStudentWindow.StudentSubmitted += (_, student) =>
+        if (!_mainWindow.AddStudent(student))
         {
-            _mainWindow.AddStudent(student);
-            _mainWindow.SelectedStudent = student.ToString();
-        };
-        addStudentWindow.ShowDialog();
+            _dialogService.ShowError("Student with such name already exists!", "Invalid name");
+            return false;
+        }
+
+        _mainWindow.SelectedStudent = student.ToString();
+        return true;
     }
 }

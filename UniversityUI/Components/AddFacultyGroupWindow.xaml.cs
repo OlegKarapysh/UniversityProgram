@@ -7,7 +7,7 @@ public partial class AddFacultyGroupWindow : Window
 {
     public event EventHandler<string>? NewNameSet;
     public string NewName { get; set; } = string.Empty;
-    public bool IsNameWrong { get; set; }
+    public bool IsNameCorrect { get; set; }
     
     private readonly string _oldName;
 
@@ -40,7 +40,7 @@ public partial class AddFacultyGroupWindow : Window
             return;
         }
         OnNewNameSet();
-        if (!IsNameWrong)
+        if (IsNameCorrect)
         {
             Close();
         }

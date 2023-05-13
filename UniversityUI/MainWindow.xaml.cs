@@ -3,6 +3,7 @@ using System.Windows.Input;
 using UniversityClassLibrary.DynamicArray;
 using UniversityClassLibrary.NamedArray;
 using UniversityClassLibrary.Student;
+using UniversityUI.Services;
 using UniversityUI.ViewModels;
 
 namespace UniversityUI;
@@ -47,8 +48,8 @@ public partial class MainWindow : Window
         faculty.Add(group3);
         var faculties = new DynamicArray<NamedArray<NamedArray<Student>>>();
         faculties.Add(faculty);
-        //_mainWindowViewModel = new MainWindowViewModel(new DynamicArray<NamedArray<NamedArray<Student>>>());
-        _mainWindowViewModel = new MainWindowViewModel(faculties);
+        //_mainWindowViewModel = new MainWindowViewModel(new DialogService());
+        _mainWindowViewModel = new MainWindowViewModel(new DialogService(), faculties);
         
         InitializeComponent();
         DataContext = _mainWindowViewModel;
