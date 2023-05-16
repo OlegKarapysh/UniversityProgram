@@ -21,7 +21,7 @@ public partial class AddFacultyGroupWindow : Window
 
     private void OnNewNameSet() => NewNameSet?.Invoke(this, NewName);
     
-    private void AddFacultyGroupWindow_OnLoaded(object sender, RoutedEventArgs e)
+    private void Window_OnLoaded(object sender, RoutedEventArgs e)
     {
         InputNameTextBox.Text = _oldName;
         InputNameTextBox.Focus();

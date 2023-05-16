@@ -8,9 +8,6 @@ using UniversityUI.ViewModels;
 
 namespace UniversityUI;
 
-/// <summary>
-/// Interaction logic for MainWindow.xaml
-/// </summary>
 public partial class MainWindow : Window
 {
     private readonly MainWindowViewModel _mainWindowViewModel;
@@ -22,33 +19,23 @@ public partial class MainWindow : Window
             AverageMark = 55.5f,
             BirthYear = 2000
         };
-        var st2 = new Student("Bob", "Turing", "Second")
+        var st2 = new Student("Bob", "Martin", "Second")
         {
             AverageMark = 15.5f,
             BirthYear = 2000
         };
-        var st3 = new Student("Callen", "Turing", null)
+        var st3 = new Student("Cole", "Rolland", null)
         {
             AverageMark = 91.0f,
             BirthYear = 2000
         };
-        var group = new NamedArray<Student>("KS1");
-        group.Add(st1);
-        group.Add(st2);
-        group.Add(st3);
-        var group2 = new NamedArray<Student>("KS2");
-        group2.Add(st1);
-        group2.Add(st3);
-        var group3 = new NamedArray<Student>("KI1");
-        group3.Add(st2);
-        group3.Add(st3);
-        var faculty = new NamedArray<NamedArray<Student>>("FcNam");
-        faculty.Add(group);
-        faculty.Add(group2);
-        faculty.Add(group3);
-        var faculties = new DynamicArray<NamedArray<NamedArray<Student>>>();
-        faculties.Add(faculty);
-        //_mainWindowViewModel = new MainWindowViewModel(new DialogService());
+        
+        var group = new NamedArray<Student>("KS1") { st1, st2, st3 };
+        var group2 = new NamedArray<Student>("KS2") { st1, st3 };
+        var group3 = new NamedArray<Student>("KI1") { st2, st3 };
+        
+        var faculty = new NamedArray<NamedArray<Student>>("IT") { group, group2, group3 };
+        var faculties = new DynamicArray<NamedArray<NamedArray<Student>>> { faculty };
         _mainWindowViewModel = new MainWindowViewModel(new DialogService(), faculties);
         
         InitializeComponent();
@@ -68,4 +55,3 @@ public partial class MainWindow : Window
             _mainWindowViewModel.AverageMarkBySpecialtyCommand.Execute(null);
     }
 }
-

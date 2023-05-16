@@ -6,9 +6,9 @@ namespace UniversityUI.Validations;
 
 public class NameValidationRule : ValidationRule
 {
-    private const string NamePattern = @"^[A-Z][a-zA-Z]{0,49}$";
+    private const string NamePattern = "^[A-Z][a-zA-Z]{0,49}$";
     
-    public override ValidationResult Validate(object value, CultureInfo cultureInfo)
+    public override ValidationResult Validate(object? value, CultureInfo cultureInfo)
     {
         var input = value?.ToString();
         if (string.IsNullOrEmpty(input))
@@ -17,8 +17,7 @@ public class NameValidationRule : ValidationRule
         }
         if (!Regex.IsMatch(input, NamePattern))
         {
-            return new ValidationResult(false,
-                "Name must contain up to 50 letters and start with a capital letter!");
+            return new ValidationResult(false, "Name must contain up to 50 letters and start with a capital letter!");
         }
 
         return ValidationResult.ValidResult;

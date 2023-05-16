@@ -16,8 +16,5 @@ public partial class AverageMarkBySpecialtyWindow : Window
     
     private void ExitButton_OnClick(object sender, RoutedEventArgs e) => Close();
 
-    private void AverageMarkBySpecialtyWindow_OnLoaded(object sender, RoutedEventArgs e)
-    {
-        InputSpecialtyTextBox.Focus();
-    }
+    private void Window_OnLoaded(object sender, RoutedEventArgs e) => InputSpecialtyTextBox.Focus();
 }

@@ -27,7 +27,7 @@ public class MainWindowViewModel : ViewModelBase
     public bool IsFacultiesEnabled
     {
         get => _isFacultiesEnabled;
-        set
+        private set
         {
             _isFacultiesEnabled = value;
             OnPropertyChanged();
@@ -36,7 +36,7 @@ public class MainWindowViewModel : ViewModelBase
     public bool IsFilterEnabled
     {
         get => _isFilterEnabled;
-        set
+        private set
         {
             _isFilterEnabled = value;
             IsAverageMarkEnabled = value;
@@ -66,7 +66,7 @@ public class MainWindowViewModel : ViewModelBase
     public ObservableCollection<string> FacultyNames
     {
         get => _facultyNames;
-        set
+        private set
         {
             _facultyNames = value;
             OnPropertyChanged();
@@ -75,7 +75,7 @@ public class MainWindowViewModel : ViewModelBase
     public ObservableCollection<string> GroupNames
     {
         get => _groupNames;
-        set
+        private set
         {
             _groupNames = value;
             OnPropertyChanged();
@@ -84,7 +84,7 @@ public class MainWindowViewModel : ViewModelBase
     public ObservableCollection<string> StudentNames
     {
         get => _studentNames;
-        set
+        private set
         {
             _studentNames = value;
             OnPropertyChanged();
@@ -94,7 +94,7 @@ public class MainWindowViewModel : ViewModelBase
     public ObservableCollection<string> SelectedStudentInfo
     {
         get => _selectedStudentInfo;
-        set
+        private set
         {
             _selectedStudentInfo = value;
             OnPropertyChanged();

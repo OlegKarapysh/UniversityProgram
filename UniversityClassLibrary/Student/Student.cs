@@ -4,18 +4,8 @@ namespace UniversityClassLibrary.Student;
 
 public class Student : IStudent
 {
-    public string Name
-    {
-        get => _name;
-        // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract
-        set => _name = value ?? string.Empty;
-    }
-    public string Surname
-    {
-        get => _surname;
-        // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract
-        set => _surname = value ?? string.Empty;
-    }
+    public string Name { get; set; } = string.Empty;
+    public string Surname { get; set; } = string.Empty;
     public string? Patronymic { get; set; }
 
     public ushort BirthYear
@@ -36,8 +26,6 @@ public class Student : IStudent
         set => _averageMark = TrimMark(value);
     }
     
-    private string _name = string.Empty;
-    private string _surname = string.Empty;
     private float _averageMark;
     private ushort _birthYear;
     
@@ -67,22 +55,20 @@ public class Student : IStudent
     public static bool operator >=(Student left, Student right) => left.CompareTo(right) >= 0;
 
     public int CompareTo(Student? other) =>
-        other is null ? 1 : (Surname, Name, Patronymic).CompareTo(
-            (other.Surname, other.Name, other.Patronymic));
+        other is null
+            ? 1
+            : (Surname, Name, Patronymic).CompareTo((other.Surname, other.Name, other.Patronymic));
 
     public object Clone() => new Student(this);
 
-    public override bool Equals(object? obj) => obj is Student other &&
-        CompareTo(other) == 0;
+    public override bool Equals(object? obj) => obj is Student other && CompareTo(other) == 0;
 
     public bool Equals(Student? other) => CompareTo(other) == 0;
 
-    // ReSharper disable once NonReadonlyMemberInGetHashCode
     public override int GetHashCode() => HashFnv.GetHashForStrings(Surname, Name, Patronymic);
 
     public override string ToString() => 
         $"{Surname} {Name}" + (string.IsNullOrEmpty(Patronymic) ? "" : $" {Patronymic}");
 
-    
     private static float TrimMark(float mark) => mark > 100 ? 100 : mark < 0 ? 0 : mark;
 }

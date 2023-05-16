@@ -36,7 +36,7 @@ public partial class AddStudentWindow : Window
 
     private void CancelButton_OnClick(object sender, RoutedEventArgs e) => Close();
 
-    private void AddStudentWindow_OnLoaded(object sender, RoutedEventArgs e)
+    private void Window_OnLoaded(object sender, RoutedEventArgs e)
     {
         if (_isNextButtonHidden)
         {
@@ -68,7 +68,10 @@ public partial class AddStudentWindow : Window
 
     private void OkButton_OnClick(object sender, RoutedEventArgs e)
     {
-        if (TrySubmitStudent()) Close();
+        if (TrySubmitStudent())
+        {
+            Close();
+        }
     }
     
     private void NextButton_OnClick(object sender, RoutedEventArgs e) => TrySubmitStudent();

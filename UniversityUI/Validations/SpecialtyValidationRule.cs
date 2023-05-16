@@ -6,9 +6,9 @@ namespace UniversityUI.Validations;
 
 public class SpecialtyValidationRule : ValidationRule
 {
-    private const string SpecialtyCodePattern = @"^[a-zA-Z]{2,10}$";
+    private const string SpecialtyCodePattern = "^[a-zA-Z]{2,10}$";
     
-    public override ValidationResult Validate(object value, CultureInfo cultureInfo)
+    public override ValidationResult Validate(object? value, CultureInfo cultureInfo)
     {
         var input = value?.ToString();
         if (string.IsNullOrEmpty(input))
@@ -17,8 +17,7 @@ public class SpecialtyValidationRule : ValidationRule
         }
         if (!Regex.IsMatch(input, SpecialtyCodePattern))
         {
-            return new ValidationResult(false,
-                "Must contain 2 - 10 letters!");
+            return new ValidationResult(false, "Must contain 2 - 10 letters!");
         }
 
         return ValidationResult.ValidResult;

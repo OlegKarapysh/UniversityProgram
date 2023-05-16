@@ -11,7 +11,7 @@
         FontSize="18"
         FontFamily="Consolas"
         ResizeMode="CanMinimize"
-        Loaded="AverageMarkBySpecialtyWindow_OnLoaded">
+        Loaded="Window_OnLoaded">
     <Window.Resources>
         <Style TargetType="TextBox">
             <Setter Property="Validation.ErrorTemplate">

@@ -8,7 +8,7 @@ public class YearValidationRule : ValidationRule
 {
     private const int MinYear = 1900;
 
-    public override ValidationResult Validate(object value, CultureInfo cultureInfo)
+    public override ValidationResult Validate(object? value, CultureInfo cultureInfo)
     {
         var input = value?.ToString();
         if (string.IsNullOrEmpty(input))
@@ -21,8 +21,7 @@ public class YearValidationRule : ValidationRule
         }
         if (year < MinYear || year > DateTime.Now.Year)
         {
-            return new ValidationResult(false, 
-                $"Year must be between {MinYear} and {DateTime.Now.Year}!");
+            return new ValidationResult(false, $"Year must be between {MinYear} and {DateTime.Now.Year}!");
         }
 
         return ValidationResult.ValidResult;
